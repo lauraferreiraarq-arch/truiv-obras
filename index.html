@@ -1159,9 +1159,13 @@ app.addEventListener('change', async e => {
  render({view:'home'});
  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
    const tinha = !!navigator.serviceWorker.controller;
-   navigator.serviceWorker.register('sw.js').catch(() => {});
+   const recarregar = () => { if (tinha && !Rec.on && !window._rl) { window._rl = 1; flush(); location.reload(); } };
+   navigator.serviceWorker.register('sw.js').then(reg => {
+     reg.addEventListener('updatefound', () => { const w = reg.installing; w && w.addEventListener('statechange', () => { if (w.state === 'activated') recarregar(); }); });
+     document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+   }).catch(() => {});
    // nova versão publicada (CACHE trocado no sw.js): recarrega uma vez, sem perder nada (tudo já está salvo)
-   navigator.serviceWorker.addEventListener('controllerchange', () => { if (tinha && !Rec.on) { flush(); location.reload(); } });
+   navigator.serviceWorker.addEventListener('controllerchange', recarregar);
  }
 })();
 </script>
