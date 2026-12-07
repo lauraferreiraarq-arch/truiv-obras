@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#30261b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TRUÍV Obras">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>TRUÍV Obras</title>
+<style>
+:root{
+  --marrom:#30261b; --terracota:#9e532f; --vinho:#6b342a;
+  --bg:#f6f3ee; --card:#fff; --ink:#30261b; --mut:#7b7068; --line:#e6dfd6; --soft:#efe9e1;
+  --ok:#4f6b3a; --danger:#a5352a; --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+#app{max-width:760px;margin:0 auto;min-height:100vh;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+button,input,textarea,select{font:inherit;color:inherit}
+.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 8px 8px;background:var(--marrom);color:#f6f1ea;border-bottom:3px solid var(--terracota)}
+.bar .ttl{flex:1;min-width:0;padding:0 4px}
+.bar h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar small{display:block;opacity:.75;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand{display:flex;align-items:center;gap:12px;flex:1;padding-left:8px}
+.brand img{height:22px}
+.brand span{font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.75;border-left:1px solid rgba(246,241,234,.35);padding-left:12px}
+.icon{background:none;border:0;color:inherit;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;cursor:pointer;flex:none}
+.icon:active{background:rgba(255,255,255,.14)}
+.ic{width:22px;height:22px;flex:none}
+.wrap{padding:14px}
+h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--terracota);margin:22px 0 10px;font-weight:700;display:flex;align-items:center;gap:8px}
+h2 .count{background:var(--terracota);color:#fff;border-radius:20px;padding:1px 8px;font-size:11px;letter-spacing:0}
+h2 .grow{flex:1}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;color:inherit}
+button.card{cursor:pointer}
+button.card:active{background:var(--soft)}
+.card strong{display:block;font-size:17px}
+.card .sub{display:block;color:var(--mut);font-size:14px}
+.card small{display:block;color:var(--mut);font-size:13px;margin-top:6px}
+.prog{height:6px;background:var(--soft);border-radius:6px;overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;background:var(--terracota);border-radius:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border-radius:12px;border:0;background:var(--terracota);color:#fff;font-weight:650;font-size:15px;cursor:pointer;text-decoration:none;user-select:none}
+.btn:active{filter:brightness(.92)}
+.btn.dark{background:var(--marrom)}
+.btn.ghost{background:transparent;color:var(--marrom);border:1.5px solid var(--line)}
+.btn.danger{background:transparent;color:var(--danger);border:1.5px solid #e9c9c4}
+.btn.big{min-height:54px;font-size:16px;flex:1}
+.btn.full{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1}
+label{display:block;font-size:13px;font-weight:650;color:var(--mut);margin:12px 0 0}
+input:not([type=checkbox]):not([type=range]):not([type=color]),textarea,select{display:block;width:100%;margin-top:5px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:16px;color:var(--ink)}
+textarea{resize:vertical;min-height:84px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--terracota)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:22px;padding:8px 14px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--marrom);border-color:var(--marrom);color:#fff}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 8px 24px rgba(48,38,27,.3);min-width:220px}
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(246,243,238,.95);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.bottombar .in{max-width:732px;margin:0 auto;display:flex;gap:10px}
+.empty{text-align:center;color:var(--mut);padding:50px 20px}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.tip{background:#fff;border:1px dashed var(--terracota);border-radius:var(--r);padding:12px 14px;margin-bottom:14px;font-size:14px}
+.tip b{color:var(--terracota)}
+.fotos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.foto{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.foto .ph{position:relative;aspect-ratio:4/3;background:var(--soft)}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.foto .n{position:absolute;left:6px;top:6px;background:rgba(48,38,27,.8);color:#fff;font-size:12px;border-radius:8px;padding:2px 7px}
+.mini{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:10px;border:0;background:rgba(255,255,255,.92);display:grid;place-items:center;cursor:pointer;color:var(--marrom)}
+.mini.l{right:46px}
+.mini .ic{width:18px;height:18px}
+.foto input,.foto select{border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;margin:0!important;font-size:14px!important;padding:10px!important}
+.foto select{color:var(--mut)}
+.aud{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.aud .ah{display:flex;align-items:center;gap:8px}
+.aud .ah b{flex:1}
+.aud .ah small{color:var(--mut)}
+.aud audio{width:100%;margin:8px 0 2px}
+.aud textarea{min-height:60px}
+.iconbtn{border:0;background:var(--soft);width:38px;height:38px;border-radius:10px;display:grid;place-items:center;cursor:pointer;color:var(--marrom);flex:none}
+.rec{background:var(--marrom)}
+.rec.on{background:var(--danger);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(165,53,42,.18)}}
+.fase{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.fase .prog{height:4px}
+.fase .dot{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:700;border:2px solid var(--line);color:var(--mut);background:#fff}
+.fase .dot.andamento{border-color:var(--terracota);color:var(--terracota)}
+.fase .dot.concluida{background:var(--ok);border-color:var(--ok);color:#fff}
+.fase .info{flex:1;min-width:0}
+.fase .info strong{font-size:15.5px}
+.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:2px 7px;background:var(--soft);color:var(--mut)}
+.badge.andamento{background:#f6e6dc;color:var(--terracota)}
+.badge.concluida{background:#e5ecdf;color:var(--ok)}
+.check{display:flex;align-items:flex-start;gap:12px;padding:11px 2px;border-bottom:1px solid var(--soft);cursor:pointer;font-size:15px;color:var(--ink);font-weight:400;margin:0}
+.check:last-child{border-bottom:0}
+.check input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--ok)}
+.check.ok span{color:var(--mut);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}
+.check small{display:block;color:var(--ok);font-size:12px;text-decoration:none}
+.check .del{margin-left:auto}
+.faseblk{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:6px 14px 8px;margin-bottom:12px}
+.faseblk>.hd{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.faseblk>.hd strong{flex:1}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px;margin-top:8px}
+.seg button{flex:1;border:0;background:none;border-radius:10px;padding:10px 4px;font-size:13.5px;font-weight:650;color:var(--mut);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.seg button.on.andamento{color:var(--terracota)}
+.seg button.on.concluida{color:var(--ok)}
+.addrow{display:flex;gap:8px;margin-top:8px}
+.addrow input{margin:0!important}
+.ov{position:fixed;inset:0;background:rgba(30,22,15,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+.sheet h3{margin:0 0 4px;font-size:19px}
+.sheet .row{margin-top:18px}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--marrom);color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:22px;color:var(--terracota)}
+.kpi span{font-size:12px;color:var(--mut)}
+.muted{color:var(--mut);font-size:14px}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.logoprev{max-height:60px;max-width:220px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px;display:block;margin:8px 0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast"></div>
+<script>
+'use strict';
+const APP_VERSION = '1.0.0';
+
+/* ================== Modelos de fases e checklists ================== */
+const MODELO_FASES = [
+ ['Serviços preliminares',['Alvará e ART/RRT na obra','Placa de obra instalada','Ligações provisórias de água e energia','Tapume e canteiro organizados','Locação da obra conferida com o projeto (gabarito)','Níveis e cotas de referência definidos','Limpeza e terraplenagem do terreno','Banheiro e área de vivência da equipe','Equipe usando EPIs']],
+ ['Fundação',['Projeto de fundação e sondagem disponíveis na obra','Escavações nas dimensões e profundidade do projeto','Fundo das valas limpo, apiloado e com lastro','Armaduras conferidas (bitola, espaçamento, cobrimento)','Formas alinhadas e travadas','Concretagem com controle (slump / corpo de prova)','Cura do concreto','Impermeabilização das vigas baldrame','Passagens de tubulação sob a fundação previstas']],
+ ['Estrutura',['Formas no prumo, nível e bem escoradas','Armaduras conferidas antes da concretagem','Espaçadores garantindo o cobrimento','Furos e esperas para instalações previstos','Concretagem e adensamento adequados','Cura úmida mínima de 7 dias','Desforma no prazo correto','Concreto sem ninhos ou falhas']],
+ ['Alvenaria',['Marcação da 1ª fiada conforme projeto','Paredes no prumo, nível e alinhamento','Amarração entre paredes e pilares (tela / ferro-cabelo)','Vergas e contravergas em portas e janelas','Vãos das esquadrias nas medidas do projeto','Encunhamento no topo após a cura','Juntas de argamassa uniformes','Posição dos pontos elétricos e hidráulicos conferida']],
+ ['Instalações hidrossanitárias',['Traçado conforme projeto hidráulico','Teste de estanqueidade antes de fechar as paredes','Caimento das tubulações de esgoto','Pontos nas alturas corretas (pia, chuveiro, vaso, tanque)','Registros e caixas de passagem posicionados','Caixas de inspeção e de gordura','Ralos e caimentos para os ralos','Caixa d\'água e alimentação','Fotos das tubulações antes de fechar']],
+ ['Instalações elétricas e lógica',['Eletrodutos e caixas conforme projeto','Alturas de tomadas e interruptores','Pontos de iluminação conforme projeto luminotécnico','Quadro de distribuição posicionado','Bitolas dos cabos e disjuntores corretos','Aterramento executado','Pontos de TV, internet e automação','Infra de ar-condicionado (dreno, elétrica, tubulação)','Fotos das tubulações antes de fechar']],
+ ['Cobertura e telhado',['Estrutura do telhado conferida','Inclinação compatível com a telha especificada','Telhas fixadas e alinhadas','Calhas, rufos e contrarrufos','Condutores de águas pluviais','Manta / subcobertura','Verificação de vazamentos (teste com água)','Laje impermeabilizada (se houver)']],
+ ['Impermeabilização',['Áreas molhadas (banheiros, cozinha, serviço)','Impermeabilização subindo nas paredes (rodapé)','Box dos banheiros','Lajes, terraços e varandas','Teste de estanqueidade (72 h)','Proteção mecânica executada']],
+ ['Chapisco e reboco',['Chapisco em todas as superfícies','Taliscas e mestras','Reboco no prumo e desempenado','Quinas e arestas bem definidas','Requadro dos vãos','Cura antes do acabamento']],
+ ['Contrapiso',['Níveis de piso conforme projeto','Caimento para os ralos nas áreas molhadas','Desníveis entre ambientes e soleiras','Juntas de dilatação','Superfície curada e sem fissuras']],
+ ['Pisos e revestimentos',['Material conferido (modelo, lote e tonalidade)','Paginação conforme projeto','Rejunte na cor e espessura especificadas','Peças niveladas, sem degraus entre elas','Peças sem som oco','Rodapés e soleiras','Recortes e arremates em ralos e tomadas','Piso protegido após o assentamento']],
+ ['Forro e gesso',['Estrutura do forro nivelada','Alçapões de acesso previstos','Recortes para luminárias e difusores','Sancas e tabicas conforme projeto','Juntas tratadas, sem fissuras']],
+ ['Esquadrias e vidros',['Medidas conferidas antes da fabricação','Prumo, nível e esquadro na instalação','Vedação e silicone','Abertura e fechamento funcionando','Fechaduras, puxadores e ferragens','Vidros sem riscos e na especificação correta','Peitoris e pingadeiras']],
+ ['Pintura',['Massa corrida e lixamento uniformes','Selador / fundo aplicado','Cores conforme projeto (conferir códigos)','Número de demãos correto','Pisos e esquadrias protegidos','Acabamento sem manchas, escorridos ou marcas de rolo','Pintura externa e texturas']],
+ ['Louças, metais e elétrica final',['Louças instaladas e niveladas','Metais funcionando sem vazamentos','Acessórios (papeleira, toalheiro, cabides)','Bancadas e cubas fixadas e vedadas','Tomadas e interruptores com espelhos','Luminárias instaladas e testadas']],
+ ['Marcenaria e mobiliário',['Medidas conferidas no local antes da produção','Acabamentos e cores conforme projeto','Instalação nivelada e bem fixada','Portas, gavetas e corrediças funcionando','Iluminação e tomadas da marcenaria']],
+ ['Limpeza e entrega',['Limpeza fina geral','Teste de todas as instalações','Vistoria final com o cliente (lista de ajustes)','Ajustes da vistoria concluídos','Manual do proprietário e garantias','Projeto "as built" entregue','Entrega das chaves']],
+];
+const CLIMAS = ['Ensolarado','Nublado','Garoa','Chuvoso'];
+const STATUS_TXT = {pendente:'A iniciar', andamento:'Em andamento', concluida:'Concluída'};
+
+/* ================== Utilidades ================== */
+const $ = (s, el=document) => el.querySelector(s);
+const app = $('#app');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2 = n => String(n).padStart(2, '0');
+const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`; };
+const agora = () => { const d = new Date(); return `${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+const fmtData = s => { if (!s) return ''; const [y,m,d] = s.split('-'); return `${d}/${m}/${y}`; };
+const fmtDur = s => { s = Math.round(s||0); return `${Math.floor(s/60)}:${p2(s%60)}`; };
+const fmtMB = b => b > 1048576 ? (b/1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b/1024)) + ' KB';
+const slug = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'_').replace(/^_|_$/g,'').slice(0,40);
+let toastT;
+function toast(msg, ms=2600){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'), ms); }
+window.addEventListener('error', e => toast('Erro: ' + (e.message||e)));
+window.addEventListener('unhandledrejection', e => toast('Erro: ' + (e.reason?.message || e.reason)));
+
+const P = {
+ back:'<path d="M15 18l-6-6 6-6"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+ image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+ mic:'<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>',
+ stop:'<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>',
+ trash:'<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>',
+ share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
+ download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+ file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h2"/>',
+ edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ left:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
+ list:'<path d="M9 6h12M9 12h12M9 18h12M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+ x:'<path d="M18 6L6 18M6 6l12 12"/>',
+ chev:'<path d="M9 18l6-6-6-6"/>',
+};
+const ic = n => `<svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+
+/* ================== Banco de dados local (IndexedDB) ================== */
+const DB = {
+ db: null,
+ open(){ return new Promise((res, rej) => {
+   const r = indexedDB.open('truiv-obras', 1);
+   r.onupgradeneeded = () => { const d = r.result;
+     d.createObjectStore('obras', {keyPath:'id'});
+     d.createObjectStore('relatorios', {keyPath:'id'}).createIndex('obraId', 'obraId');
+     d.createObjectStore('midia', {keyPath:'id'}).createIndex('relId', 'relId');
+     d.createObjectStore('config', {keyPath:'k'}); };
+   r.onsuccess = () => { this.db = r.result; res(); };
+   r.onerror = () => rej(r.error); }); },
+ tx(store, mode, fn){ return new Promise((res, rej) => {
+   const t = this.db.transaction(store, mode); const r = fn(t.objectStore(store)); let out;
+   if (r) r.onsuccess = () => { out = r.result; };
+   t.oncomplete = () => res(out);
+   t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Sem espaço no aparelho?')); }); },
+ get(s, id){ return this.tx(s, 'readonly', st => st.get(id)); },
+ put(s, o){ return this.tx(s, 'readwrite', st => st.put(o)); },
+ del(s, id){ return this.tx(s, 'readwrite', st => st.delete(id)); },
+ all(s){ return this.tx(s, 'readonly', st => st.getAll()); },
+ by(s, idx, v){ return this.tx(s, 'readonly', st => st.index(idx).getAll(v)); },
+};
+
+const CFG_PADRAO = {
+ empresa:'TRUÍV', responsavel:'', registro:'',
+ contato:'(88) 92181-7123 · truiv.con@gmail.com · @truiv.con',
+ endereco:'Av. Quatorze de Janeiro, 158, Centro, Cruz-CE',
+ slogan:'Traço à chave.', porLinha:'2', qualidade:'normal', logo:null,
+};
+let CFG = {...CFG_PADRAO};
+let LOGO_PADRAO = null;
+async function loadCfg(){ const c = await DB.get('config', 'cfg'); if (c) { delete c.k; CFG = {...CFG_PADRAO, ...c}; } }
+function saveCfg(){ return DB.put('config', {k:'cfg', ...CFG}); }
+async function loadLogoPadrao(){
+ try { const b = await (await fetch('logo-truiv.jpg')).blob(); const img = await loadImg(b);
+   LOGO_PADRAO = {data: await b.arrayBuffer(), w: img.naturalWidth, h: img.naturalHeight, mime:'image/jpeg'}; } catch(e) {}
+}
+
+/* Salvamento automático com atraso (debounce) */
+const pend = new Map();
+function later(key, fn, ms=450){ const p = pend.get(key); if (p) clearTimeout(p.t); pend.set(key, {fn, t:setTimeout(() => { pend.delete(key); fn(); }, ms)}); }
+function flush(){ for (const [, p] of pend) { clearTimeout(p.t); p.fn(); } pend.clear(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+window.addEventListener('pagehide', flush);
+
+/* URLs de mídia */
+const urlCache = new Map();
+function mURL(m){ if (!urlCache.has(m.id)) urlCache.set(m.id, URL.createObjectURL(new Blob([m.data], {type:m.mime}))); return urlCache.get(m.id); }
+function freeURLs(){ urlCache.forEach(u => URL.revokeObjectURL(u)); urlCache.clear(); }
+
+/* ================== Fases: cálculo de status por relatório ==================
+  Cada item e fase guarda o "momento" em que mudou, em número de relatório (okEm, iniciadaEm, concluidaEm).
+  Mudanças feitas dentro do relatório N recebem N; feitas fora (na tela da obra) recebem último+0,5,
+  para entrarem no próximo relatório. Assim um PDF antigo continua mostrando o estado daquela visita. */
+function novasFases(nomes){
+ return MODELO_FASES.filter(([n]) => !nomes || nomes.includes(n)).map(([nome, itens]) => ({
+   id: uid(), nome, iniciadaEm: null, concluidaEm: null,
+   itens: itens.map(t => ({id: uid(), txt: t, okEm: null, okData: null})) }));
+}
+function statusEm(f, N){
+ if (f.concluidaEm != null && f.concluidaEm <= N) return 'concluida';
+ if (f.iniciadaEm != null && f.iniciadaEm <= N) return 'andamento';
+ return 'pendente';
+}
+function faseProg(f, N){
+ const st = statusEm(f, N); if (st === 'concluida') return 100;
+ const tot = f.itens.length; if (!tot) return st === 'andamento' ? 50 : 0;
+ const ok = f.itens.filter(i => i.okEm != null && i.okEm <= N).length;
+ return Math.round(ok / tot * 100);
+}
+function obraProg(o, N=Infinity){ const fs = o.fases || []; if (!fs.length) return 0; return Math.round(fs.reduce((a, f) => a + faseProg(f, N), 0) / fs.length); }
+async function ultimoNum(obraId){ const rs = await DB.by('relatorios', 'obraId', obraId); return rs.reduce((a, r) => Math.max(a, r.numero), 0); }
+
+/* ================== Navegação ================== */
+let state = {view:'home'};
+let cur = {};
+function go(view, id, replace){ flush(); const st = {view, id}; replace ? history.replaceState(st, '') : history.pushState(st, ''); render(st); }
+window.addEventListener('popstate', e => { closeSheets(); render(e.state || {view:'home'}); });
+async function render(st){
+ flush(); if (Rec.on) stopRec(); freeURLs(); cur = {};
+ state = st || {view:'home'};
+ const v = state.view;
+ if (v === 'obra') await vObra(state.id);
+ else if (v === 'fases') await vFases(state.id);
+ else if (v === 'rel') await vRel(state.id);
+ else if (v === 'cfg') await vCfg();
+ else await vHome();
+ window.scrollTo(0, 0);
+}
+
+/* ================== Tela: início ================== */
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; const el = $('#install'); if (el) el.outerHTML = installTip(); });
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+function installTip(){
+ if (standalone() || localStorage.getItem('hideInstall')) return '';
+ const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+ const como = installEvt ? `<button class="btn full" data-act="install" style="margin-top:10px">Instalar o app neste celular</button>`
+   : ios ? 'No Safari, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.'
+   : 'No menu do navegador (⋮), toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.';
+ return `<div class="tip" id="install"><b>Instale na tela inicial</b> para usar como app, mesmo sem internet. ${como}
+  <div style="text-align:right"><button class="chip" data-act="hideInstall" style="margin-top:8px">Ok, entendi</button></div></div>`;
+}
+async function vHome(){
+ const obras = (await DB.all('obras')).sort((a, b) => (b.atualizado||0) - (a.atualizado||0));
+ const rels = await DB.all('relatorios');
+ app.innerHTML = `
+ <header class="bar"><div class="brand"><img src="truiv-claro.png" alt="TRUÍV"><span>Obras</span></div>
+  <button class="icon" data-act="cfg" aria-label="Configurações">${ic('gear')}</button></header>
+ <div class="wrap">
+  ${installTip()}
+  ${obras.length ? `<h2>Obras <span class="count">${obras.length}</span></h2>` + obras.map(o => {
+    const rs = rels.filter(r => r.obraId === o.id).sort((a, b) => b.numero - a.numero);
+    const pg = obraProg(o); const at = (o.fases||[]).filter(f => statusEm(f, Infinity) === 'andamento').map(f => f.nome);
+    return `<button class="card" data-act="obra" data-id="${o.id}">
+      <strong>${esc(o.nome)}</strong><span class="sub">${esc(o.cliente || '')}</span>
+      <small>${at.length ? 'Em andamento: ' + esc(at.join(', ')) : 'Nenhuma fase em andamento'}</small>
+      <small>${rs.length} relatório(s)${rs[0] ? ' · última visita ' + fmtData(rs[0].data) : ''} · ${pg}% concluído</small>
+      <div class="prog"><i style="width:${pg}%"></i></div></button>`; }).join('')
+  : `<div class="empty"><b>Nenhuma obra ainda</b>Cadastre a primeira obra para começar a registrar as visitas.</div>`}
+ </div>
+ <button class="btn big fab" data-act="novaObra">${ic('plus')} Nova obra</button>`;
+}
+
+/* ================== Formulário de obra ================== */
+function closeSheets(){ document.querySelectorAll('.ov').forEach(o => o.remove()); }
+function sheet(html){
+ const ov = document.createElement('div'); ov.className = 'ov';
+ ov.innerHTML = `<div class="sheet">${html}</div>`; document.body.appendChild(ov);
+ ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-close]')) ov.remove(); });
+ return ov;
+}
+function obraForm(o){
+ const nova = !o; o = o || {};
+ const ov = sheet(`<h3>${nova ? 'Nova obra' : 'Dados da obra'}</h3>
+  <label>Nome da obra ou projeto *<input name="nome" value="${esc(o.nome)}" placeholder="Ex.: Residência Silva — reforma"></label>
+  <label>Cliente<input name="cliente" value="${esc(o.cliente)}" placeholder="Nome do cliente"></label>
+  <label>Endereço<input name="endereco" value="${esc(o.endereco)}"></label>
+  <div class="grid2"><label>Início<input type="date" name="inicio" value="${esc(o.inicio)}"></label>
+   <label>Previsão de entrega<input type="date" name="previsao" value="${esc(o.previsao)}"></label></div>
+  <label>Observações internas<textarea name="obs" rows="2">${esc(o.obs)}</textarea></label>
+  ${nova ? `<label>Fases desta obra <span class="muted">(dá para ajustar depois)</span></label>
+   <div class="chips" id="fsel">${MODELO_FASES.map(([n]) => `<button class="chip on" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
+  <div class="row"><button class="btn ghost" data-close>Cancelar</button><button class="btn" data-save>Salvar</button></div>
+  ${nova ? '' : `<hr><div class="row"><button class="btn ghost" data-backup>${ic('download')} Backup desta obra</button>
+   <button class="btn danger" data-del>${ic('trash')} Excluir obra</button></div>`}`);
+ ov.querySelectorAll('#fsel .chip').forEach(c => c.onclick = () => c.classList.toggle('on'));
+ ov.querySelector('[data-save]').onclick = async () => {
+   const f = n => ov.querySelector(`[name=${n}]`).value.trim();
+   if (!f('nome')) { toast('Informe o nome da obra'); return; }
+   Object.assign(o, {nome:f('nome'), cliente:f('cliente'), endereco:f('endereco'), inicio:f('inicio'), previsao:f('previsao'), obs:f('obs'), atualizado:Date.now()});
+   if (nova) { o.id = uid(); o.criado = Date.now(); o.fases = novasFases([...ov.querySelectorAll('#fsel .chip.on')].map(c => c.dataset.n)); }
+   await DB.put('obras', o); ov.remove(); pedirPersistencia();
+   nova ? go('obra', o.id) : render(state);
+ };
+ const del = ov.querySelector('[data-del]');
+ if (del) del.onclick = async () => {
+   if (!confirm(`Excluir a obra "${o.nome}" com todos os relatórios, fotos e áudios? Isso não pode ser desfeito.`)) return;
+   const rs = await DB.by('relatorios', 'obraId', o.id);
+   for (const r of rs) { for (const m of await DB.by('midia', 'relId', r.id)) await DB.del('midia', m.id); await DB.del('relatorios', r.id); }
+   await DB.del('obras', o.id); ov.remove(); toast('Obra excluída'); go('home', null, true);
+ };
+ const bk = ov.querySelector('[data-backup]'); if (bk) bk.onclick = () => exportBackup(o.id);
+}
+
+/* ================== Tela: obra ================== */
+async function vObra(id){
+ const o = await DB.get('obras', id); if (!o) return go('home', null, true);
+ const rs = (await DB.by('relatorios', 'obraId', id)).sort((a, b) => b.numero - a.numero);
+ const fs = o.fases || []; const pg = obraProg(o);
+ const nAnd = fs.filter(f => statusEm(f, Infinity) === 'andamento').length, nCon = fs.filter(f => statusEm(f, Infinity) === 'concluida').length;
+ app.innerHTML = `
+ <header class="bar"><button class="icon" data-act="back">${ic('back')}</button>
+  <div class="ttl"><h1>${esc(o.nome)}</h1><small>${esc(o.cliente || '')}</small></div>
+  <button class="icon" data-act="editObra" data-id="${o.id}">${ic('edit')}</button></header>
+ <div class="wrap">
+  <div class="kpis"><div class="kpi"><b>${pg}%</b><span>concluído</span></div>
+   <div class="kpi"><b>${nCon}/${fs.length}</b><span>fases concluídas</span></div>
+   <div class="kpi"><b>${rs.length}</b><span>visitas</span></div></div>
+  <div class="prog" style="height:8px"><i style="width:${pg}%"></i></div>
+  ${o.endereco || o.previsao ? `<p class="muted">${esc(o.endereco || '')}${o.previsao ? `<br>Previsão de entrega: ${fmtData(o.previsao)}` : ''}</p>` : ''}
+  <h2>Visitas e relatórios <span class="count">${rs.length}</span></h2>
+  ${rs.length ? rs.map(r => `<button class="card" data-act="rel" data-id="${r.id}">
+    <strong>${tipoRel(r) === 'obra' ? 'Visita de obra' : 'Visita técnica'} nº ${p2(r.numero)} · ${fmtData(r.data)}</strong>
+    <small>${r.objetivo ? esc(r.objetivo) + '<br>' : ''}${tipoRel(r) === 'obra' ? obraProg(o, r.numero) + '% · ' : ''} ${r.nFotos || 0} foto(s) · ${r.nAudios || 0} áudio(s)${r.clima ? ' · ' + esc(r.clima) : ''}</small></button>`).join('')
+  : '<p class="muted">Nenhuma visita registrada ainda.</p>'}
+  <h2>Fases da obra <span class="grow"></span><button class="chip" data-act="fases" data-id="${o.id}">${ic('list')} Abrir checklists</button></h2>
+  ${fs.length ? fs.map((f, i) => faseLinha(f, i, Infinity, `data-act="fases" data-id="${o.id}"`)).join('') : '<p class="muted">Nenhuma fase cadastrada.</p>'}
+ </div>
+ <button class="btn big fab" data-act="novoRel" data-id="${o.id}">${ic('plus')} Nova visita</button>`;
+}
+function faseLinha(f, i, N, attrs){
+ const st = statusEm(f, N), pg = faseProg(f, N);
+ const ok = f.itens.filter(x => x.okEm != null && x.okEm <= N).length;
+ return `<button class="card fase" ${attrs} style="padding:10px 12px">
+  <span class="dot ${st}">${st === 'concluida' ? '✓' : i + 1}</span>
+  <span class="info"><strong>${esc(f.nome)}</strong><br><span class="badge ${st}">${STATUS_TXT[st]}</span>
+   <span class="muted" style="font-size:12.5px"> ${ok}/${f.itens.length} itens</span>
+   <div class="prog" style="margin-top:6px"><i style="width:${pg}%"></i></div></span></button>`;
+}
+
+/* ================== Tela: checklists das fases (fora da visita) ================== */
+async function vFases(id){
+ const o = await DB.get('obras', id); if (!o) return go('home', null, true);
+ cur = {obra:o, N:(await ultimoNum(o.id)) + 0.5, ctx:'obra'};
+ app.innerHTML = `
+ <header class="bar"><button class="icon" data-act="back">${ic('back')}</button>
+  <div class="ttl"><h1>Fases e checklists</h1><small>${esc(o.nome)}</small></div></header>
+ <div class="wrap"><p class="muted">Marque o status de cada fase e os itens conferidos. Toque no nome da fase para abrir ou fechar a lista.</p>
+  <div id="fasesbox"></div>
+  <button class="btn ghost full" data-act="addFase" style="margin-top:6px">${ic('plus')} Adicionar fase</button></div>`;
+ renderFasesBox(true);
+}
+/* Bloco reaproveitado na tela de fases e dentro da visita */
+function renderFasesBox(todas){
+ const box = $('#fasesbox'); if (!box) return;
+ const o = cur.obra, N = cur.N;
+ const abertas = cur.abertas || (cur.abertas = new Set(o.fases.filter(f => statusEm(f, Infinity) === 'andamento').map(f => f.id)));
+ const lista = todas ? o.fases : o.fases.filter(f => statusEm(f, Infinity) === 'andamento' || abertas.has(f.id));
+ box.innerHTML = lista.map(f => {
+   const st = statusEm(f, Infinity), aberta = abertas.has(f.id);
+   const ok = f.itens.filter(x => x.okEm != null).length;
+   return `<div class="faseblk"><div class="hd" data-act="toggleFase" data-id="${f.id}" style="cursor:pointer">
+     <span class="badge ${st}">${STATUS_TXT[st]}</span><strong>${esc(f.nome)}</strong>
+     <span class="muted" style="font-size:13px">${ok}/${f.itens.length}</span>
+     <span style="transform:rotate(${aberta ? 90 : 0}deg);display:grid">${ic('chev')}</span></div>
+    ${aberta ? `<div class="seg">${['pendente', 'andamento', 'concluida'].map(s => `<button class="${s} ${st === s ? 'on' : ''}" data-act="stFase" data-id="${f.id}" data-v="${s}">${STATUS_TXT[s]}</button>`).join('')}</div>
+     <div style="margin-top:6px">${f.itens.map(it => {
+       const fezAgora = it.okEm != null && it.okEm === N;
+       return `<label class="check ${it.okEm != null ? 'ok' : ''}"><input type="checkbox" data-act="chk" data-f="${f.id}" data-id="${it.id}" ${it.okEm != null ? 'checked' : ''}>
+         <span>${esc(it.txt)}${it.okEm != null ? `<small>${fezAgora && cur.ctx === 'rel' ? 'conferido nesta visita' : 'conferido' + (it.okData ? ' em ' + fmtData(it.okData) : '')}</small>` : ''}</span>
+         ${cur.ctx === 'obra' ? `<button class="iconbtn del" data-act="delItem" data-f="${f.id}" data-id="${it.id}" aria-label="Remover item">${ic('x')}</button>` : ''}</label>`; }).join('')}</div>
+     <div class="addrow"><input placeholder="Novo item para conferir..." data-additem="${f.id}"><button class="iconbtn" data-act="addItem" data-f="${f.id}">${ic('plus')}</button></div>
+     ${cur.ctx === 'obra' ? `<div style="text-align:right;margin-top:8px"><button class="chip" data-act="delFase" data-id="${f.id}" style="color:var(--danger)">Remover fase</button></div>` : ''}` : ''}
+   </div>`; }).join('') || '<p class="muted">Nenhuma fase em andamento. Toque em “Outras fases” para iniciar uma.</p>';
+}
+async function saveObra(){ cur.obra.atualizado = Date.now(); await DB.put('obras', cur.obra); }
+function setStatus(f, s){
+ const N = cur.N;
+ if (s === 'pendente') { f.iniciadaEm = null; f.concluidaEm = null; }
+ if (s === 'andamento') { if (f.iniciadaEm == null || f.iniciadaEm > N) f.iniciadaEm = N; f.concluidaEm = null; }
+ if (s === 'concluida') { if (f.iniciadaEm == null || f.iniciadaEm > N) f.iniciadaEm = N; f.concluidaEm = N; }
+}
+
+/* ================== Nova visita / relatório ================== */
+async function novoRel(obraId, tipo='obra'){
+ const num = (await ultimoNum(obraId)) + 1;
+ const r = {id:uid(), obraId, numero:num, tipo, data:hoje(), hora:agora(), clima:'', objetivo:'', decisoes:'', equipe:'', servicos:'', pendencias:'', proximos:'',
+   nFotos:0, nAudios:0, criado:Date.now(), atualizado:Date.now()};
+ await DB.put('relatorios', r);
+ const o = await DB.get('obras', obraId);
+ // itens e mudanças feitos fora de visita (N-0,5) passam a contar nesta visita
+ for (const f of o.fases || []) {
+   if (f.iniciadaEm === num - 0.5) f.iniciadaEm = num;
+   if (f.concluidaEm === num - 0.5) f.concluidaEm = num;
+   for (const it of f.itens) if (it.okEm === num - 0.5) it.okEm = num;
+ }
+ o.atualizado = Date.now(); await DB.put('obras', o);
+ go('rel', r.id);
+}
+
+async function vRel(id){
+ const rel = await DB.get('relatorios', id); if (!rel) return go('home', null, true);
+ const obra = await DB.get('obras', rel.obraId);
+ const midia = (await DB.by('midia', 'relId', id)).sort((a, b) => a.ordem - b.ordem);
+ const ultimo = await ultimoNum(obra.id);
+ cur = {rel, obra, midia, N:rel.numero, ctx:'rel', ultimo};
+ app.innerHTML = `
+ <header class="bar"><button class="icon" data-act="back">${ic('back')}</button>
+  <div class="ttl"><h1>${tipoRel(rel) === 'obra' ? 'Visita' : 'Visita técnica'} nº ${p2(rel.numero)}</h1><small>${esc(obra.nome)}</small></div>
+  <button class="icon" data-act="delRel" aria-label="Excluir">${ic('trash')}</button></header>
+ <div class="wrap">
+  ${rel.numero < ultimo ? `<div class="tip">Esta é uma visita antiga. Itens marcados aqui serão registrados como conferidos nela.</div>` : ''}
+  <div class="grid2"><label>Data<input type="date" data-f="data" value="${esc(rel.data)}"></label>
+   <label>Hora<input type="time" data-f="hora" value="${esc(rel.hora)}"></label></div>
+  <label>Clima</label><div class="chips">${CLIMAS.map(c => `<button class="chip ${rel.clima === c ? 'on' : ''}" data-act="clima" data-v="${c}">${c}</button>`).join('')}</div>
+
+  <label>Tipo de visita</label><div class="chips">${[['obra','Visita de obra'],['tecnica','Visita técnica']].map(([v,t]) => `<button class="chip ${tipoRel(rel) === v ? 'on' : ''}" data-act="tipo" data-v="${v}">${t}</button>`).join('')}</div>
+  <label>Objetivo da visita<input data-f="objetivo" value="${esc(rel.objetivo)}" placeholder="${tipoRel(rel) === 'obra' ? 'Ex.: acompanhamento semanal, conferência da alvenaria' : 'Ex.: levantamento do imóvel, vistoria, reunião de definições'}"></label>
+  ${tipoRel(rel) === 'obra' ? `<h2>Fases e conferência <span class="grow"></span><span id="pgrel" class="badge andamento"></span></h2>
+  <div id="fasesbox"></div>
+  <button class="btn ghost full" data-act="outrasFases">${ic('list')} Outras fases</button>` : ''}
+
+  <h2>Fotos <span class="count" id="nf"></span></h2>
+  <div class="row"><label class="btn big" style="margin:0;color:#fff">${ic('camera')} Tirar foto<input type="file" accept="image/*" capture="environment" hidden data-up="1"></label>
+   <label class="btn big ghost" style="margin:0">${ic('image')} Galeria<input type="file" accept="image/*" multiple hidden data-up="1"></label></div>
+  <div id="fotos" class="fotos"></div>
+
+  <h2>Áudios</h2>
+  <div id="recbox" class="row"></div>
+  <div id="audios"></div>
+
+  <h2>Anotações da visita</h2>
+  <label>Presentes na visita<input data-f="equipe" value="${esc(rel.equipe)}" placeholder="Ex.: cliente, mestre João + 3 pedreiros, eletricista"></label>
+  <label>${tipoRel(rel) === 'obra' ? 'Serviços executados' : 'Constatações / o que foi visto'}<textarea data-f="servicos" rows="4" placeholder="${tipoRel(rel) === 'obra' ? 'O que foi feito desde a última visita…' : 'Situação encontrada, medidas, observações…'}">${esc(rel.servicos)}</textarea></label>
+  <label>Decisões e definições com o cliente<textarea data-f="decisoes" rows="3" placeholder="Ex.: cliente aprovou o porcelanato 90x90 cinza; trocar a bancada para quartzo branco…">${esc(rel.decisoes)}</textarea></label>
+  <label>Pendências e pontos de atenção<textarea data-f="pendencias" rows="3" placeholder="Problemas, correções pedidas, materiais em falta…">${esc(rel.pendencias)}</textarea></label>
+  <label>Próximos passos<textarea data-f="proximos" rows="3" placeholder="O que deve acontecer até a próxima visita…">${esc(rel.proximos)}</textarea></label>
+  <p class="muted">Dica: use o microfone do teclado para ditar os textos.</p>
+ </div>
+ <div class="bottombar"><div class="in"><button class="btn big dark" data-act="pdf">${ic('file')} Gerar relatório em PDF</button></div></div>`;
+ renderFasesBox(false); renderFotos(); renderAudios(); renderRecBox(); updPgRel();
+}
+const tipoRel = r => r.tipo || 'obra';
+function updPgRel(){ const el = $('#pgrel'); if (el) el.textContent = obraProg(cur.obra, cur.N) + '% da obra'; }
+function saveRel(){ later('rel', () => { cur.rel.atualizado = Date.now(); return DB.put('relatorios', cur.rel); }); }
+async function updCounts(){
+ cur.rel.nFotos = cur.midia.filter(m => m.tipo === 'foto').length;
+ cur.rel.nAudios = cur.midia.filter(m => m.tipo === 'audio').length;
+ await DB.put('relatorios', cur.rel);
+}
+
+/* ---- Fotos ---- */
+function loadImg(blob){ return new Promise((res, rej) => { const u = URL.createObjectURL(blob); const i = new Image();
+ i.onload = () => { URL.revokeObjectURL(u); res(i); }; i.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Imagem inválida')); }; i.src = u; }); }
+async function processImage(file, max=1600, q=0.82){
+ const img = await loadImg(file);
+ let w = img.naturalWidth, h = img.naturalHeight; const s = Math.min(1, max / Math.max(w, h));
+ w = Math.round(w * s); h = Math.round(h * s);
+ const c = document.createElement('canvas'); c.width = w; c.height = h;
+ const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+ const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+ return {data: await blob.arrayBuffer(), mime:'image/jpeg', w, h};
+}
+async function addPhotos(files){
+ if (!files.length) return;
+ toast(`Salvando ${files.length} foto(s)…`);
+ const fs = cur.midia.filter(m => m.tipo === 'foto');
+ let ordem = fs.reduce((a, m) => Math.max(a, m.ordem), 0);
+ const faseAtiva = cur.obra.fases.find(f => statusEm(f, Infinity) === 'andamento');
+ const ultimaFase = fs.length ? fs[fs.length - 1].faseId : (faseAtiva ? faseAtiva.id : '');
+ for (const f of files) {
+   try { const p = await processImage(f);
+     const m = {id:uid(), relId:cur.rel.id, tipo:'foto', ...p, legenda:'', faseId:ultimaFase || '', ordem:++ordem, criado:Date.now()};
+     await DB.put('midia', m); cur.midia.push(m);
+   } catch (e) { toast('Não foi possível salvar uma das fotos: ' + e.message); }
+ }
+ await updCounts(); renderFotos(); toast('Foto(s) salva(s)');
+}
+function renderFotos(){
+ const fs = cur.midia.filter(m => m.tipo === 'foto').sort((a, b) => a.ordem - b.ordem);
+ $('#nf').textContent = fs.length || '';
+ const opts = cur.obra.fases.map(f => [f.id, f.nome]);
+ $('#fotos').innerHTML = fs.map((m, i) => `<div class="foto"><div class="ph"><img src="${mURL(m)}" alt="" loading="lazy"><span class="n">${i + 1}</span>
+   <button class="mini" data-act="delMid" data-id="${m.id}" aria-label="Excluir foto">${ic('trash')}</button>
+   ${i ? `<button class="mini l" data-act="movMid" data-id="${m.id}" aria-label="Mover para antes">${ic('left')}</button>` : ''}</div>
+   <input data-mid="${m.id}" data-mf="legenda" value="${esc(m.legenda)}" placeholder="Legenda…">
+   <select data-mid="${m.id}" data-mf="faseId"><option value="">Fase: geral</option>${opts.map(([v, n]) => `<option value="${v}" ${m.faseId === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`).join('');
+}
+
+/* ---- Áudio ---- */
+const Rec = {on:false};
+async function startRec(){
+ if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { toast('Este navegador não grava áudio'); return; }
+ let stream;
+ try { stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+ catch (e) { toast('Permita o uso do microfone para gravar'); return; }
+ const mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+ let mr; try { mr = new MediaRecorder(stream, mime ? {mimeType:mime} : {}); } catch (e) { mr = new MediaRecorder(stream); }
+ const chunks = [], relId = cur.rel.id, t0 = Date.now();
+ mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+ mr.onstop = async () => {
+   stream.getTracks().forEach(t => t.stop()); clearInterval(Rec.timer); Rec.on = false;
+   try { Rec.lock && Rec.lock.release(); } catch (e) {}
+   const type = (mr.mimeType || mime || 'audio/webm').split(';')[0];
+   const blob = new Blob(chunks, {type}); const dur = (Date.now() - t0) / 1000;
+   if (blob.size) {
+     const m = {id:uid(), relId, tipo:'audio', data: await blob.arrayBuffer(), mime:type, dur, nota:'', ordem:Date.now(), criado:Date.now()};
+     await DB.put('midia', m);
+     if (cur.rel && cur.rel.id === relId) { cur.midia.push(m); await updCounts(); renderAudios(); }
+     else { const r = await DB.get('relatorios', relId); if (r) { r.nAudios = (r.nAudios || 0) + 1; await DB.put('relatorios', r); } }
+     toast('Áudio salvo');
+   }
+   renderRecBox();
+ };
+ mr.start(1000); Object.assign(Rec, {on:true, mr, t0});
+ try { Rec.lock = await navigator.wakeLock?.request('screen'); } catch (e) {}
+ Rec.timer = setInterval(() => { const el = $('#rt'); if (el) el.textContent = fmtDur((Date.now() - t0) / 1000); }, 500);
+ renderRecBox();
+}
+function stopRec(){ if (Rec.mr && Rec.mr.state !== 'inactive') Rec.mr.stop(); }
+function renderRecBox(){
+ const b = $('#recbox'); if (!b) return;
+ b.innerHTML = Rec.on ? `<button class="btn big rec on" data-act="stopRec">${ic('stop')} Parar · <span id="rt">${fmtDur((Date.now() - Rec.t0) / 1000)}</span></button>`
+   : `<button class="btn big rec" data-act="rec">${ic('mic')} Gravar áudio</button>`;
+}
+function renderAudios(){
+ const as = cur.midia.filter(m => m.tipo === 'audio').sort((a, b) => a.ordem - b.ordem);
+ $('#audios').innerHTML = as.map((m, i) => `<div class="aud"><div class="ah"><b>Áudio ${i + 1}</b>
+   <small>${fmtDur(m.dur)} · ${new Date(m.criado).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})}</small>
+   <button class="iconbtn" data-act="delMid" data-id="${m.id}" aria-label="Excluir áudio">${ic('trash')}</button></div>
+   <audio controls preload="metadata" src="${mURL(m)}"></audio>
+   <textarea data-mid="${m.id}" data-mf="nota" rows="2" placeholder="Resumo do áudio (opcional) — vai para o PDF">${esc(m.nota)}</textarea></div>`).join('');
+}
+
+/* ================== Tela: configurações ================== */
+async function vCfg(){
+ const logo = CFG.logo || LOGO_PADRAO;
+ let est = ''; try { const e = await navigator.storage.estimate(); est = `Usando ${fmtMB(e.usage || 0)} de ${fmtMB(e.quota || 0)} disponíveis.`; } catch (e) {}
+ let pers = false; try { pers = await navigator.storage.persisted(); } catch (e) {}
+ app.innerHTML = `
+ <header class="bar"><button class="icon" data-act="back">${ic('back')}</button><div class="ttl"><h1>Configurações</h1></div></header>
+ <div class="wrap">
+  <h2>Cabeçalho e rodapé do PDF</h2>
+  <label>Empresa<input data-c="empresa" value="${esc(CFG.empresa)}"></label>
+  <label>Responsável técnico (assina o relatório)<input data-c="responsavel" value="${esc(CFG.responsavel)}" placeholder="Nome completo"></label>
+  <label>Registro profissional<input data-c="registro" value="${esc(CFG.registro)}" placeholder="Ex.: Arquiteta e Urbanista · CAU A000000-0"></label>
+  <label>Contato<input data-c="contato" value="${esc(CFG.contato)}"></label>
+  <label>Endereço<input data-c="endereco" value="${esc(CFG.endereco)}"></label>
+  <label>Assinatura da marca<input data-c="slogan" value="${esc(CFG.slogan)}"></label>
+  <label>Logotipo</label>
+  ${logo ? `<img class="logoprev" src="${URL.createObjectURL(new Blob([logo.data], {type:'image/jpeg'}))}" alt="">` : ''}
+  <div class="row"><label class="btn ghost" style="margin:0">Trocar logo<input type="file" accept="image/*" hidden id="logoIn"></label>
+   ${CFG.logo ? `<button class="btn ghost" data-act="logoPadrao">Usar logo TRUÍV</button>` : ''}</div>
+  <div class="grid2"><label>Fotos no PDF<select data-c="porLinha"><option value="2" ${CFG.porLinha === '2' ? 'selected' : ''}>2 por linha</option><option value="1" ${CFG.porLinha === '1' ? 'selected' : ''}>1 por linha (grandes)</option></select></label>
+   <label>Tamanho do PDF<select data-c="qualidade"><option value="normal" ${CFG.qualidade === 'normal' ? 'selected' : ''}>Alta qualidade</option><option value="leve" ${CFG.qualidade === 'leve' ? 'selected' : ''}>Leve (WhatsApp)</option></select></label></div>
+
+  <h2>Backup</h2>
+  <p class="muted">Tudo fica guardado só neste celular. Faça backup de vez em quando e guarde no Drive — se o celular for perdido ou o app for apagado, é o backup que salva os dados.</p>
+  <div class="row"><button class="btn dark" data-act="exportAll">${ic('download')} Exportar backup</button>
+   <label class="btn ghost" style="margin:0">Importar backup<input type="file" accept=".json,application/json" hidden id="impIn"></label></div>
+
+  <h2>Armazenamento</h2>
+  <p class="muted">${est} ${pers ? 'Proteção contra limpeza automática: <b>ativa</b>.' : 'Proteção contra limpeza automática: <b>inativa</b>.'}</p>
+  ${pers ? '' : `<button class="btn ghost" data-act="persist">Proteger dados contra limpeza</button>`}
+  <p class="muted" style="margin-top:24px">TRUÍV Obras · versão ${APP_VERSION} · funciona sem internet</p>
+ </div>`;
+}
+async function pedirPersistencia(){ try { if (navigator.storage?.persist && !(await navigator.storage.persisted())) return await navigator.storage.persist(); } catch (e) {} return false; }
+
+/* ================== Backup ================== */
+function b64(buf){ const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+function unb64(s){ const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }
+async function exportBackup(obraId){
+ flush(); toast('Preparando backup…', 6000);
+ let obras = await DB.all('obras'), rels = await DB.all('relatorios');
+ if (obraId) { obras = obras.filter(o => o.id === obraId); rels = rels.filter(r => r.obraId === obraId); }
+ const ids = new Set(rels.map(r => r.id));
+ const midia = (await DB.all('midia')).filter(m => ids.has(m.relId));
+ const cfg = obraId ? null : {...CFG, logo: CFG.logo ? {...CFG.logo, data: b64(CFG.logo.data)} : null};
+ const parts = [`{"app":"truiv-obras","v":1,"criado":${Date.now()},"config":${JSON.stringify(cfg)},"obras":${JSON.stringify(obras)},"relatorios":${JSON.stringify(rels)},"midia":[`];
+ midia.forEach((m, i) => parts.push((i ? ',' : '') + JSON.stringify({...m, data: b64(m.data)})));
+ parts.push(']}');
+ const nome = `backup_truiv_obras_${obraId ? slug(obras[0]?.nome) + '_' : ''}${hoje()}.json`;
+ const blob = new Blob(parts, {type:'application/json'});
+ if (!(await shareFiles([new File([blob], nome, {type:'application/json'})], 'Backup TRUÍV Obras'))) baixar(blob, nome);
+ toast(`Backup gerado (${fmtMB(blob.size)})`);
+}
+async function importBackup(file){
+ let j; try { j = JSON.parse(await file.text()); } catch (e) { toast('Arquivo de backup inválido'); return; }
+ if (j.app !== 'truiv-obras') { toast('Este arquivo não é um backup do TRUÍV Obras'); return; }
+ if (!confirm(`Importar ${j.obras.length} obra(s), ${j.relatorios.length} relatório(s) e ${j.midia.length} foto(s)/áudio(s)? Itens iguais aos já existentes serão substituídos pela versão do backup.`)) return;
+ toast('Importando…', 8000);
+ for (const o of j.obras) await DB.put('obras', o);
+ for (const r of j.relatorios) await DB.put('relatorios', r);
+ for (const m of j.midia) await DB.put('midia', {...m, data: unb64(m.data)});
+ if (j.config) { CFG = {...CFG_PADRAO, ...j.config, logo: j.config.logo ? {...j.config.logo, data: unb64(j.config.logo.data)} : null}; await saveCfg(); }
+ toast('Backup importado'); go('home', null, true);
+}
+
+/* ================== Compartilhar / baixar ================== */
+async function shareFiles(files, title){
+ try { if (navigator.canShare && navigator.canShare({files})) { await navigator.share({files, title}); return true; } }
+ catch (e) { if (e.name === 'AbortError') return true; }
+ return false;
+}
+function baixar(blob, nome){ const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+function audioFile(m, i){ const ext = m.mime.includes('mp4') ? 'm4a' : m.mime.includes('ogg') ? 'ogg' : 'weba'; return new File([m.data], `Audio_${p2(i + 1)}_visita_${p2(cur.rel.numero)}.${ext}`, {type:m.mime}); }
+
+/* ================== Gerador de PDF próprio (funciona offline) ================== */
+const HELV = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278, 556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,
+ 1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778, 667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,
+ 333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556, 556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const HELVB = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278, 556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,
+ 975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778, 667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,
+ 333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611, 611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+const WIN = {'€':0x80,'‚':0x82,'„':0x84,'…':0x85,'‘':0x91,'’':0x92,'“':0x93,'”':0x94,'•':0x95,'–':0x96,'—':0x97,'™':0x99};
+const WINW = {'€':556,'‚':222,'„':333,'…':1000,'‘':222,'’':222,'“':333,'”':333,'•':350,'–':556,'—':1000,'™':1000};
+function clean(s){ let o = ''; for (const ch of String(s ?? '').normalize('NFC').replace(/\r\n?/g, '\n').replace(/\t/g, ' ')) { const c = ch.codePointAt(0); if (ch === '\n' || (c >= 32 && c <= 126) || (c >= 160 && c <= 255) || WIN[ch]) o += ch; } return o; }
+function cw(ch, b){ const t = b ? HELVB : HELV; const c = ch.charCodeAt(0); if (c >= 32 && c <= 126) return t[c - 32]; if (WINW[ch]) return WINW[ch];
+ const base = ch.normalize('NFD')[0].charCodeAt(0); if (base >= 32 && base <= 126) return t[base - 32]; return 556; }
+function tw(s, size, b){ let w = 0; for (const ch of s) w += cw(ch, b); return w * size / 1000; }
+function pstr(s){ let o = '('; for (const ch of s) { let c = WIN[ch] || ch.charCodeAt(0);
+ if (c === 40 || c === 41 || c === 92) o += '\\' + ch; else if (c > 126) o += '\\' + c.toString(8).padStart(3, '0'); else o += String.fromCharCode(c); } return o + ')'; }
+function wrap(s, size, b, maxW){
+ const out = [];
+ for (const para of clean(s).split('\n')) {
+   let line = '';
+   for (const w of para.split(/ +/)) {
+     const t = line ? line + ' ' + w : w;
+     if (tw(t, size, b) <= maxW) { line = t; continue; }
+     if (line) out.push(line);
+     if (tw(w, size, b) > maxW) { let part = ''; for (const ch of w) { if (tw(part + ch, size, b) > maxW) { out.push(part); part = ch; } else part += ch; } line = part; }
+     else line = w;
+   }
+   out.push(line);
+ }
+ return out;
+}
+class PDF {
+ constructor(){ this.W = 595.28; this.H = 841.89; this.pages = []; this.imgs = []; }
+ page(){ this.p = []; this.pages.push(this.p); }
+ c(hex){ const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => (v / 255).toFixed(3)).join(' '); }
+ n(v){ return (+v).toFixed(2); }
+ text(x, y, s, size=10, b=false, color='#30261b', align='left'){
+   s = clean(s).replace(/\n/g, ' '); if (!s) return;
+   if (align === 'right') x -= tw(s, size, b); else if (align === 'center') x -= tw(s, size, b) / 2;
+   this.p.push(`BT ${this.c(color)} rg /${b ? 'F2' : 'F1'} ${size} Tf ${this.n(x)} ${this.n(this.H - y)} Td ${pstr(s)} Tj ET`);
+ }
+ spaced(x, y, s, size, b, color, sp){ s = clean(s); if (!s) return; this.p.push(`BT ${this.c(color)} rg /${b ? 'F2' : 'F1'} ${size} Tf ${sp} Tc ${this.n(x)} ${this.n(this.H - y)} Td ${pstr(s)} Tj 0 Tc ET`); }
+ rect(x, y, w, h, fill, stroke, lw=0.5){
+   let o = ''; if (fill) o += `${this.c(fill)} rg `; if (stroke) o += `${this.c(stroke)} RG ${lw} w `;
+   o += `${this.n(x)} ${this.n(this.H - y - h)} ${this.n(w)} ${this.n(h)} re ${fill && stroke ? 'B' : fill ? 'f' : 'S'}`; this.p.push(o);
+ }
+ line(x1, y1, x2, y2, color, lw=0.5){ this.p.push(`${this.c(color)} RG ${lw} w ${this.n(x1)} ${this.n(this.H - y1)} m ${this.n(x2)} ${this.n(this.H - y2)} l S`); }
+ circle(cx, cy, r, fill, stroke, lw=1){ const k = 0.5523 * r, X = cx, Y = this.H - cy;
+   let o = ''; if (fill) o += `${this.c(fill)} rg `; if (stroke) o += `${this.c(stroke)} RG ${lw} w `;
+   o += `${this.n(X + r)} ${this.n(Y)} m ${this.n(X + r)} ${this.n(Y + k)} ${this.n(X + k)} ${this.n(Y + r)} ${this.n(X)} ${this.n(Y + r)} c ${this.n(X - k)} ${this.n(Y + r)} ${this.n(X - r)} ${this.n(Y + k)} ${this.n(X - r)} ${this.n(Y)} c ${this.n(X - r)} ${this.n(Y - k)} ${this.n(X - k)} ${this.n(Y - r)} ${this.n(X)} ${this.n(Y - r)} c ${this.n(X + k)} ${this.n(Y - r)} ${this.n(X + r)} ${this.n(Y - k)} ${this.n(X + r)} ${this.n(Y)} c ${fill && stroke ? 'B' : fill ? 'f' : 'S'}`;
+   this.p.push(o); }
+ check(x, y, s, color, lw=1.4){ this.p.push(`${this.c(color)} RG ${lw} w 1 J 1 j ${this.n(x)} ${this.n(this.H - y - s * .55)} m ${this.n(x + s * .38)} ${this.n(this.H - y - s * .9)} l ${this.n(x + s)} ${this.n(this.H - y - s * .1)} l S 0 J 0 j`); }
+ addImage(bytes, w, h){ this.imgs.push({bytes, w, h}); return this.imgs.length - 1; }
+ image(i, x, y, w, h){ this.p.push(`q ${this.n(w)} 0 0 ${this.n(h)} ${this.n(x)} ${this.n(this.H - y - h)} cm /Im${i} Do Q`); }
+ output(title){
+   const parts = [], offs = []; let len = 0;
+   const enc = s => { const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 255; return a; };
+   const push = d => { const b = typeof d === 'string' ? enc(d) : d; parts.push(b); len += b.length; };
+   const obj = (n, body) => { offs[n] = len; push(`${n} 0 obj\n`); (Array.isArray(body) ? body : [body]).forEach(push); push('\nendobj\n'); };
+   push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+   const IB = 6, PB = IB + this.imgs.length;
+   obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+   obj(2, `<< /Type /Pages /Kids [${this.pages.map((_, i) => `${PB + i * 2} 0 R`).join(' ')}] /Count ${this.pages.length} >>`);
+   obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+   obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+   obj(5, `<< /Title ${pstr(clean(title))} /Producer (TRUIV Obras) /Creator (TRUIV Obras) >>`);
+   this.imgs.forEach((im, i) => obj(IB + i, [`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bytes.length} >>\nstream\n`, im.bytes, '\nendstream']));
+   const xo = this.imgs.map((_, i) => `/Im${i} ${IB + i} 0 R`).join(' ');
+   this.pages.forEach((ops, i) => { const content = ops.join('\n'), pn = PB + i * 2;
+     obj(pn, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${this.W} ${this.H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${xo} >> >> /Contents ${pn + 1} 0 R >>`);
+     obj(pn + 1, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`); });
+   const total = PB + this.pages.length * 2, xref = len;
+   let x = `xref\n0 ${total}\n0000000000 65535 f \n`;
+   for (let n = 1; n < total; n++) x += String(offs[n]).padStart(10, '0') + ' 00000 n \n';
+   push(x + `trailer\n<< /Size ${total} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+   return new Blob(parts, {type:'application/pdf'});
+ }
+}
+
+async function jpegPara(m, leve){
+ if (!leve) return {bytes:new Uint8Array(m.data), w:m.w, h:m.h};
+ const p = await processImage(new Blob([m.data], {type:m.mime}), 1100, 0.7);
+ return {bytes:new Uint8Array(p.data), w:p.w, h:p.h};
+}
+
+async function gerarPDF(obra, rel, midia){
+ const C = {marrom:'#30261b', terra:'#9e532f', vinho:'#6b342a', mut:'#7b7068', linha:'#e6dfd6', soft:'#f4efe8', ok:'#4f6b3a'};
+ const pdf = new PDF(), W = pdf.W, H = pdf.H, M = 42, CW = W - 2 * M, N = rel.numero, leve = CFG.qualidade === 'leve';
+ const deObra = tipoRel(rel) === 'obra', TIT = deObra ? 'RELATÓRIO DE VISITA DE OBRA' : 'RELATÓRIO DE VISITA TÉCNICA';
+ const logo = CFG.logo || LOGO_PADRAO;
+ const li = logo ? pdf.addImage(new Uint8Array(logo.data), logo.w, logo.h) : null;
+ let y = 0;
+ const topo = primeira => {
+   pdf.page();
+   pdf.rect(0, 0, W, 5, C.marrom); pdf.rect(0, 5, W, 1.6, C.terra);
+   const lh = primeira ? 30 : 18;
+   let lw = 0; if (li !== null) { lw = Math.min(logo.w / logo.h * lh, 170); const hh = lw * logo.h / logo.w; pdf.image(li, M, 26, lw, hh); }
+   else pdf.text(M, 26 + lh * .8, CFG.empresa, lh * .8, true, C.marrom);
+   if (primeira) {
+     pdf.spaced(W - M - tw(TIT, 8, true) - (TIT.length - 1) * 1.6, 34, TIT, 8, true, C.terra, 1.6);
+     pdf.text(W - M, 52, `Nº ${p2(N)}  ·  ${fmtData(rel.data)}`, 13, true, C.marrom, 'right');
+     y = 76;
+   } else {
+     pdf.text(W - M, 36, `${obra.nome}  ·  Relatório nº ${p2(N)}`, 8.5, false, C.mut, 'right');
+     y = 56;
+   }
+   pdf.line(M, y, W - M, y, C.linha, .8); y += 20;
+ };
+ const cabe = h => { if (y + h > H - 56) topo(false); };
+ const titulo = (t, depois=40) => {
+   cabe(28 + depois); y += 4;
+   pdf.rect(M, y, 3, 13, C.terra);
+   pdf.spaced(M + 11, y + 10.5, t.toUpperCase(), 9.5, true, C.marrom, 1.1);
+   y += 24;
+ };
+ const paragrafo = (t, size=10, cor=C.marrom) => { for (const l of wrap(t, size, false, CW)) { cabe(size * 1.45); pdf.text(M, y + size, l, size, false, cor); y += size * 1.45; } y += 8; };
+
+ topo(true);
+
+ // Título da obra
+ pdf.text(M, y + 16, obra.nome, 19, true, C.marrom); y += 26;
+ if (obra.endereco) { pdf.text(M, y + 10, obra.endereco, 10, false, C.mut); y += 16; }
+ y += 8;
+
+ // Quadro de informações
+ const info = [['Cliente', obra.cliente], ['Objetivo da visita', rel.objetivo], ['Data e hora da visita', fmtData(rel.data) + (rel.hora ? ' às ' + rel.hora : '')], ['Clima', rel.clima],
+   ['Responsável técnico', CFG.responsavel], ...(deObra ? [['Início da obra', fmtData(obra.inicio)], ['Previsão de entrega', fmtData(obra.previsao)]] : []),
+   ['Presentes na visita', rel.equipe]].filter(r => r[1]);
+ if (info.length) {
+   const colW = (CW - 24 - 18) / 2, linhas = [];
+   for (let i = 0; i < info.length; i += 2) { const par = info.slice(i, i + 2), ls = par.map(([, v]) => wrap(v, 10, true, colW)); linhas.push({par, ls, h: 16 + Math.max(...ls.map(l => l.length)) * 13 + 6}); }
+   const bh = linhas.reduce((a, r) => a + r.h, 0) + 10;
+   cabe(bh); pdf.rect(M, y, CW, bh, C.soft);
+   let yy = y + 8;
+   for (const r of linhas) { r.par.forEach(([k], j) => { const x = M + 12 + j * (colW + 18);
+     pdf.spaced(x, yy + 9, k.toUpperCase(), 6.8, true, C.terra, .6);
+     r.ls[j].forEach((l, n) => pdf.text(x, yy + 22 + n * 13, l, 10, true, C.marrom)); }); yy += r.h; }
+   y += bh + 18;
+ }
+
+ // Andamento geral
+ const pg = obraProg(obra, N), fases = deObra ? (obra.fases || []) : [];
+ if (deObra) { cabe(50);
+ pdf.spaced(M, y + 8, 'ANDAMENTO GERAL DA OBRA', 7, true, C.mut, .8);
+ pdf.text(W - M, y + 14, pg + '%', 20, true, C.terra, 'right');
+ const bw = CW - 70; pdf.rect(M, y + 16, bw, 8, '#e9e2d9'); if (pg) pdf.rect(M, y + 16, bw * pg / 100, 8, C.terra);
+ y += 44; }
+
+ // Cronograma de fases
+ if (fases.length) {
+   titulo('Fases da obra', 30);
+   const rowH = 21;
+   fases.forEach((f, i) => {
+     cabe(rowH);
+     const st = statusEm(f, N), fp = faseProg(f, N);
+     if (i % 2 === 0) pdf.rect(M, y, CW, rowH, '#faf8f5');
+     const cx = M + 11, cy = y + rowH / 2;
+     if (st === 'concluida') { pdf.circle(cx, cy, 6, C.ok); pdf.check(cx - 3.4, cy - 3, 6.8, '#ffffff', 1.4); }
+     else if (st === 'andamento') { pdf.circle(cx, cy, 6, null, C.terra, 1.4); pdf.circle(cx, cy, 2.6, C.terra); }
+     else pdf.circle(cx, cy, 6, null, '#cfc6bb', 1);
+     pdf.text(M + 26, y + 14, f.nome, 9.5, st !== 'pendente', st === 'pendente' ? C.mut : C.marrom);
+     const sx = M + CW - 200;
+     pdf.text(sx, y + 14, STATUS_TXT[st], 8.5, true, st === 'concluida' ? C.ok : st === 'andamento' ? C.terra : '#a99f94');
+     const bx = M + CW - 110, bww = 80;
+     pdf.rect(bx, y + 8, bww, 5, '#e9e2d9'); if (fp) pdf.rect(bx, y + 8, bww * fp / 100, 5, st === 'concluida' ? C.ok : C.terra);
+     pdf.text(M + CW - 4, y + 14, fp + '%', 8.5, false, C.mut, 'right');
+     y += rowH;
+   });
+   y += 14;
+ }
+
+ // Conferido nesta visita (por fase)
+ const conferidos = fases.map(f => ({f, its: f.itens.filter(it => it.okEm != null && it.okEm > N - 1 && it.okEm <= N)})).filter(x => x.its.length);
+ if (conferidos.length) {
+   titulo('Conferido nesta visita', 40);
+   for (const {f, its} of conferidos) {
+     cabe(34); pdf.text(M, y + 10, f.nome, 10, true, C.terra); y += 17;
+     for (const it of its) { const ls = wrap(it.txt, 9.5, false, CW - 20); cabe(ls.length * 13 + 2);
+       pdf.check(M + 2, y + 2, 8, C.ok, 1.3);
+       ls.forEach((l, k) => pdf.text(M + 18, y + 9.5 + k * 13, l, 9.5, false, C.marrom)); y += ls.length * 13 + 2; }
+     y += 8;
+   }
+ }
+
+ // Itens que ainda faltam nas fases em andamento
+ const faltam = fases.filter(f => statusEm(f, N) === 'andamento').map(f => ({f, its: f.itens.filter(it => !(it.okEm != null && it.okEm <= N))})).filter(x => x.its.length);
+ if (faltam.length) {
+   titulo('A conferir nas fases em andamento', 40);
+   for (const {f, its} of faltam) {
+     cabe(34); pdf.text(M, y + 10, f.nome, 10, true, C.terra); y += 17;
+     for (const it of its) { const ls = wrap(it.txt, 9.5, false, CW - 20); cabe(ls.length * 13 + 2);
+       pdf.rect(M + 2, y + 2, 8, 8, null, '#b9aea2', .8);
+       ls.forEach((l, k) => pdf.text(M + 18, y + 9.5 + k * 13, l, 9.5, false, C.mut)); y += ls.length * 13 + 2; }
+     y += 8;
+   }
+ }
+
+ // Textos
+ if (rel.servicos) { titulo(deObra ? 'Serviços executados' : 'Constatações'); paragrafo(rel.servicos); }
+ if (rel.decisoes) { titulo('Decisões e definições com o cliente'); paragrafo(rel.decisoes); }
+ if (rel.pendencias) { titulo('Pendências e pontos de atenção'); paragrafo(rel.pendencias); }
+ if (rel.proximos) { titulo('Próximos passos'); paragrafo(rel.proximos); }
+
+ const audios = midia.filter(m => m.tipo === 'audio');
+ const comNota = audios.filter(a => a.nota && a.nota.trim());
+ if (comNota.length) {
+   titulo('Registros de áudio');
+   audios.forEach((a, i) => { if (!a.nota || !a.nota.trim()) return; cabe(30); pdf.text(M, y + 10, `Áudio ${i + 1} (${fmtDur(a.dur)})`, 9.5, true, C.terra); y += 16; paragrafo(a.nota, 9.5); });
+ }
+
+ // Fotos
+ const fotos = midia.filter(m => m.tipo === 'foto').sort((a, b) => a.ordem - b.ordem);
+ if (fotos.length) {
+   const per = CFG.porLinha === '1' ? 1 : 2, gap = 14, cwid = (CW - gap * (per - 1)) / per, bh = per === 1 ? 340 : cwid * 0.75;
+   titulo('Registro fotográfico', bh + 30);
+   const nomeFase = id => (fases.find(f => f.id === id) || {}).nome;
+   for (let i = 0; i < fotos.length; i += per) {
+     const row = fotos.slice(i, i + per);
+     const caps = row.map(m => wrap(m.legenda || '', 8.5, false, cwid).filter(Boolean).slice(0, 4));
+     const rh = bh + 8 + 12 + Math.max(...caps.map(c => c.length)) * 11 + 12;
+     cabe(rh);
+     for (let j = 0; j < row.length; j++) {
+       const m = row[j], x = M + j * (cwid + gap), im = await jpegPara(m, leve), idx = pdf.addImage(im.bytes, im.w, im.h);
+       pdf.rect(x, y, cwid, bh, C.soft);
+       const s = Math.min(cwid / im.w, bh / im.h), iw = im.w * s, ih = im.h * s;
+       pdf.image(idx, x + (cwid - iw) / 2, y + (bh - ih) / 2, iw, ih);
+       const nf = nomeFase(m.faseId);
+       pdf.text(x, y + bh + 17, `Foto ${i + j + 1}`, 8.5, true, C.terra);
+       if (nf) pdf.text(x + tw(`Foto ${i + j + 1}`, 8.5, true) + 6, y + bh + 17, '· ' + nf, 8.5, false, C.mut);
+       caps[j].forEach((l, k) => pdf.text(x, y + bh + 29 + k * 11, l, 8.5, false, C.marrom));
+     }
+     y += rh;
+   }
+ }
+
+ // Assinatura
+ if (CFG.responsavel) {
+   cabe(90); y += 46; const cx = W / 2;
+   pdf.line(cx - 120, y, cx + 120, y, C.marrom, .6);
+   pdf.text(cx, y + 14, CFG.responsavel, 9.5, true, C.marrom, 'center');
+   if (CFG.registro) pdf.text(cx, y + 26, CFG.registro, 8.5, false, C.mut, 'center');
+   pdf.text(cx, y + (CFG.registro ? 38 : 26), CFG.empresa, 8.5, false, C.mut, 'center');
+ }
+
+ // Rodapé em todas as páginas
+ const n = pdf.pages.length;
+ pdf.pages.forEach((p, i) => { pdf.p = p;
+   pdf.line(M, H - 40, W - M, H - 40, C.linha, .6);
+   pdf.text(M, H - 27, [CFG.empresa, CFG.contato].filter(Boolean).join('  ·  '), 7.5, false, C.mut);
+   pdf.text(M, H - 17, CFG.endereco || '', 7.5, false, C.mut);
+   pdf.text(W - M, H - 27, CFG.slogan || '', 7.5, true, C.terra, 'right');
+   pdf.text(W - M, H - 17, `Página ${i + 1} de ${n}`, 7.5, false, C.mut, 'right'); });
+
+ return pdf.output(`${deObra ? 'Relatório de visita de obra' : 'Relatório de visita técnica'} nº ${p2(N)} - ${obra.nome}`);
+}
+
+async function acaoPDF(){
+ flush(); toast('Gerando o PDF…', 8000);
+ const blob = await gerarPDF(cur.obra, cur.rel, cur.midia);
+ const nome = `Relatorio_${tipoRel(cur.rel) === 'obra' ? 'Visita_Obra' : 'Visita_Tecnica'}_${p2(cur.rel.numero)}_${slug(cur.obra.nome)}_${cur.rel.data}.pdf`;
+ const file = new File([blob], nome, {type:'application/pdf'});
+ const audios = cur.midia.filter(m => m.tipo === 'audio');
+ $('#toast').classList.remove('show');
+ const ov = sheet(`<h3>Relatório pronto</h3><p class="muted">${esc(nome)} · ${fmtMB(blob.size)}</p>
+  <div class="row" style="flex-direction:column">
+   <button class="btn big" data-s="pdf">${ic('share')} Enviar PDF (WhatsApp, e-mail…)</button>
+   ${audios.length ? `<button class="btn big dark" data-s="tudo">${ic('share')} Enviar PDF + ${audios.length} áudio(s)</button>` : ''}
+   <button class="btn big ghost" data-s="ver">${ic('file')} Abrir / salvar no aparelho</button>
+   <button class="btn ghost" data-close>Fechar</button></div>`);
+ ov.querySelector('[data-s=pdf]').onclick = async () => { if (!(await shareFiles([file], nome))) { toast('Compartilhamento indisponível aqui; salvando o arquivo'); baixar(blob, nome); } };
+ const t = ov.querySelector('[data-s=tudo]');
+ if (t) t.onclick = async () => { const fs = [file, ...audios.map(audioFile)]; if (!(await shareFiles(fs, nome))) { toast('Não foi possível enviar os áudios juntos; salvando os arquivos'); fs.forEach(f => baixar(f, f.name)); } };
+ ov.querySelector('[data-s=ver]').onclick = () => baixar(blob, nome);
+}
+
+/* ================== Eventos ================== */
+app.addEventListener('click', async e => {
+ const b = e.target.closest('[data-act]'); if (!b) return;
+ const a = b.dataset.act, id = b.dataset.id;
+ if (a !== 'chk') e.preventDefault();
+ switch (a) {
+  case 'back': history.length > 1 ? history.back() : go('home', null, true); break;
+  case 'cfg': go('cfg'); break;
+  case 'obra': go('obra', id); break;
+  case 'fases': go('fases', id); break;
+  case 'rel': go('rel', id); break;
+  case 'novaObra': obraForm(); break;
+  case 'editObra': obraForm(await DB.get('obras', id)); break;
+  case 'novoRel': { const ov = sheet(`<h3>Nova visita</h3><p class="muted">Que tipo de visita é esta?</p>
+   <button class="card" data-t="obra"><strong>Visita de obra</strong><span class="sub">Acompanhamento com fases, checklists, fotos e andamento</span></button>
+   <button class="card" data-t="tecnica"><strong>Visita técnica ao cliente</strong><span class="sub">Levantamento, vistoria ou reunião no local — sem fases da obra</span></button>
+   <div class="row"><button class="btn ghost" data-close>Cancelar</button></div>`);
+   ov.querySelectorAll('[data-t]').forEach(el => el.onclick = () => { ov.remove(); novoRel(id, el.dataset.t); }); break; }
+  case 'install': if (installEvt) { installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(state); } break;
+  case 'hideInstall': localStorage.setItem('hideInstall', '1'); $('#install')?.remove(); break;
+  case 'tipo': flush(); cur.rel.tipo = b.dataset.v; await DB.put('relatorios', cur.rel); render(state); break;
+  case 'clima': cur.rel.clima = cur.rel.clima === b.dataset.v ? '' : b.dataset.v;
+   b.parentElement.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.v === cur.rel.clima)); saveRel(); break;
+  case 'toggleFase': { const s = cur.abertas; s.has(id) ? s.delete(id) : s.add(id); renderFasesBox(cur.ctx === 'obra'); break; }
+  case 'stFase': { const f = cur.obra.fases.find(x => x.id === id); setStatus(f, b.dataset.v); await saveObra(); renderFasesBox(cur.ctx === 'obra'); updPgRel(); break; }
+  case 'chk': {
+   const f = cur.obra.fases.find(x => x.id === b.dataset.f), it = f.itens.find(x => x.id === id);
+   if (b.checked) { it.okEm = cur.N; it.okData = cur.ctx === 'rel' ? cur.rel.data : hoje(); if (statusEm(f, Infinity) === 'pendente') setStatus(f, 'andamento'); }
+   else { it.okEm = null; it.okData = null; }
+   await saveObra();
+   if (f.itens.every(x => x.okEm != null) && statusEm(f, Infinity) !== 'concluida' && confirm(`Todos os itens de "${f.nome}" foram conferidos. Marcar a fase como concluída?`)) { setStatus(f, 'concluida'); await saveObra(); }
+   renderFasesBox(cur.ctx === 'obra'); updPgRel(); break; }
+  case 'addItem': { const inp = app.querySelector(`[data-additem="${b.dataset.f}"]`); addItem(b.dataset.f, inp); break; }
+  case 'delItem': { const f = cur.obra.fases.find(x => x.id === b.dataset.f); f.itens = f.itens.filter(x => x.id !== id); await saveObra(); renderFasesBox(true); break; }
+  case 'delFase': { const f = cur.obra.fases.find(x => x.id === id); if (!confirm(`Remover a fase "${f.nome}" desta obra?`)) break;
+   cur.obra.fases = cur.obra.fases.filter(x => x.id !== id); await saveObra(); renderFasesBox(true); break; }
+  case 'addFase': { const nome = prompt('Nome da nova fase (ex.: Paisagismo, Piscina, Área gourmet):'); if (!nome || !nome.trim()) break;
+   const modelo = MODELO_FASES.find(([n]) => n.toLowerCase() === nome.trim().toLowerCase());
+   cur.obra.fases.push({id:uid(), nome:nome.trim(), iniciadaEm:null, concluidaEm:null, itens:(modelo ? modelo[1] : []).map(t => ({id:uid(), txt:t, okEm:null, okData:null}))});
+   cur.abertas.add(cur.obra.fases[cur.obra.fases.length - 1].id); await saveObra(); renderFasesBox(true); break; }
+  case 'outrasFases': outrasFases(); break;
+  case 'rec': startRec(); break;
+  case 'stopRec': stopRec(); break;
+  case 'delMid': { const m = cur.midia.find(x => x.id === id); if (!confirm(m.tipo === 'foto' ? 'Excluir esta foto?' : 'Excluir este áudio?')) break;
+   await DB.del('midia', id); cur.midia = cur.midia.filter(x => x.id !== id); await updCounts(); m.tipo === 'foto' ? renderFotos() : renderAudios(); break; }
+  case 'movMid': { const fs = cur.midia.filter(m => m.tipo === 'foto').sort((a, b) => a.ordem - b.ordem); const i = fs.findIndex(m => m.id === id);
+   if (i > 0) { const t = fs[i].ordem; fs[i].ordem = fs[i - 1].ordem; fs[i - 1].ordem = t; await DB.put('midia', fs[i]); await DB.put('midia', fs[i - 1]); renderFotos(); } break; }
+  case 'delRel': if (confirm(`Excluir a visita nº ${p2(cur.rel.numero)} com suas fotos e áudios? Isso não pode ser desfeito.`)) {
+   for (const m of cur.midia) await DB.del('midia', m.id); await DB.del('relatorios', cur.rel.id); cur = {}; toast('Visita excluída'); history.back(); } break;
+  case 'pdf': acaoPDF(); break;
+  case 'exportAll': exportBackup(); break;
+  case 'persist': { const ok = await pedirPersistencia(); toast(ok ? 'Dados protegidos' : 'O navegador não liberou agora. Instale o app na tela inicial e tente de novo.'); render(state); break; }
+  case 'logoPadrao': CFG.logo = null; await saveCfg(); render(state); break;
+ }
+});
+async function addItem(faseId, inp){
+ const t = inp && inp.value.trim(); if (!t) { inp && inp.focus(); return; }
+ const f = cur.obra.fases.find(x => x.id === faseId); f.itens.push({id:uid(), txt:t, okEm:null, okData:null});
+ await saveObra(); renderFasesBox(cur.ctx === 'obra');
+ const n = app.querySelector(`[data-additem="${faseId}"]`); if (n) n.focus();
+}
+function outrasFases(){
+ const fs = cur.obra.fases;
+ const ov = sheet(`<h3>Fases da obra</h3><p class="muted">Toque numa fase para mostrar o checklist dela nesta visita.</p>
+  ${fs.map((f, i) => faseLinha(f, i, Infinity, `data-pick="${f.id}"`)).join('')}
+  <div class="row"><button class="btn ghost" data-close>Fechar</button></div>`);
+ ov.querySelectorAll('[data-pick]').forEach(el => el.onclick = () => { cur.abertas.add(el.dataset.pick); ov.remove(); renderFasesBox(false);
+   const blk = app.querySelector(`[data-id="${el.dataset.pick}"][data-act=toggleFase]`); blk && blk.scrollIntoView({behavior:'smooth', block:'center'}); });
+}
+app.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.additem) { e.preventDefault(); addItem(e.target.dataset.additem, e.target); } });
+app.addEventListener('input', e => {
+ const t = e.target;
+ if (t.dataset.f && cur.rel && !t.dataset.act) { cur.rel[t.dataset.f] = t.value; saveRel(); }
+ if (t.dataset.mf) { const m = cur.midia.find(x => x.id === t.dataset.mid); if (m) { m[t.dataset.mf] = t.value; later('m' + m.id, () => DB.put('midia', m), 600); } }
+ if (t.dataset.c) { CFG[t.dataset.c] = t.value; later('cfg', saveCfg); }
+});
+app.addEventListener('change', async e => {
+ const t = e.target;
+ if (t.dataset.up) { const fs = [...t.files]; t.value = ''; await addPhotos(fs); }
+ if (t.id === 'logoIn' && t.files[0]) { try { CFG.logo = await processImage(t.files[0], 900, 0.9); await saveCfg(); render(state); } catch (er) { toast('Imagem inválida'); } }
+ if (t.id === 'impIn' && t.files[0]) { const f = t.files[0]; t.value = ''; importBackup(f); }
+});
+
+/* ================== Início ================== */
+(async () => {
+ await DB.open(); await loadCfg(); await loadLogoPadrao();
+ history.replaceState({view:'home'}, '');
+ render({view:'home'});
+ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+   const tinha = !!navigator.serviceWorker.controller;
+   navigator.serviceWorker.register('sw.js').catch(() => {});
+   // nova versão publicada (CACHE trocado no sw.js): recarrega uma vez, sem perder nada (tudo já está salvo)
+   navigator.serviceWorker.addEventListener('controllerchange', () => { if (tinha && !Rec.on) { flush(); location.reload(); } });
+ }
+})();
+</script>
+</body>
+</html>
