@@ -73,7 +73,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--terracot
 .foto{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .foto .ph{position:relative;aspect-ratio:4/3;background:var(--soft)}
 .foto img{width:100%;height:100%;object-fit:cover;display:block}
-.foto .n{position:absolute;left:6px;top:6px;background:rgba(48,38,27,.8);color:#fff;font-size:12px;border-radius:8px;padding:2px 7px}
+.ph .n{position:absolute;left:6px;top:6px;background:rgba(48,38,27,.8);color:#fff;font-size:12px;border-radius:8px;padding:2px 7px}
 .mini{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:10px;border:0;background:rgba(255,255,255,.92);display:grid;place-items:center;cursor:pointer;color:var(--marrom)}
 .mini.l{right:46px}
 .mini .ic{width:18px;height:18px}
@@ -129,6 +129,27 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--terracot
 .muted{color:var(--mut);font-size:14px}
 hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .logoprev{max-height:60px;max-width:220px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px;display:block;margin:8px 0}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;gap:6px;background:#fff;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabbar button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:650;color:var(--mut);padding:7px 4px;border-radius:12px;cursor:pointer}
+.tabbar button.on{color:var(--terracota);background:#f6e6dc}
+.fab.up{bottom:calc(86px + env(safe-area-inset-bottom))}
+#app.home{padding-bottom:180px}
+.fcard{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:14px}
+.fcard .ph{position:relative;background:#1e1712}
+.fcard .ph img{width:100%;max-height:62vh;object-fit:contain;display:block}
+.fbody{padding:12px}
+.fbody .row{margin:0}
+.fbody textarea,.fbody select{margin-top:10px}
+.fbody textarea{min-height:64px}
+.aitem{display:flex;align-items:center;gap:8px;margin-top:10px}
+.aitem audio{flex:1;min-width:0;height:40px}
+details.more{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:0 14px;margin-top:16px}
+details.more summary{padding:15px 0;font-weight:700;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+details.more summary::-webkit-details-marker{display:none}
+details.more .grow{flex:1}
+details.more[open]{padding-bottom:14px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.ghost.on{border-color:var(--danger);color:var(--danger)}
 </style>
 </head>
 <body>
@@ -136,7 +157,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 <div id="toast"></div>
 <script>
 'use strict';
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 
 /* ================== Modelos de fases e checklists ================== */
 const MODELO_FASES = [
@@ -195,6 +216,10 @@ const P = {
  list:'<path d="M9 6h12M9 12h12M9 18h12M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
  x:'<path d="M18 6L6 18M6 6l12 12"/>',
  chev:'<path d="M9 18l6-6-6-6"/>',
+ up:'<path d="M12 19V5M5 12l7-7 7 7"/>',
+ type:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
+ obra:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',
+ pin:'<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
 };
 const ic = n => `<svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
 
@@ -226,7 +251,7 @@ const CFG_PADRAO = {
  empresa:'TRUÍV', responsavel:'', registro:'',
  contato:'(88) 92181-7123 · truiv.con@gmail.com · @truiv.con',
  endereco:'Av. Quatorze de Janeiro, 158, Centro, Cruz-CE',
- slogan:'Traço à chave.', porLinha:'2', qualidade:'normal', logo:null,
+ slogan:'Traço à chave.', layoutFotos:'lado', qualidade:'normal', logo:null,
 };
 let CFG = {...CFG_PADRAO};
 let LOGO_PADRAO = null;
@@ -278,9 +303,9 @@ let cur = {};
 function go(view, id, replace){ flush(); const st = {view, id}; replace ? history.replaceState(st, '') : history.pushState(st, ''); render(st); }
 window.addEventListener('popstate', e => { closeSheets(); render(e.state || {view:'home'}); });
 async function render(st){
- flush(); if (Rec.on) stopRec(); freeURLs(); cur = {};
+ flush(); if (Rec.on) stopRec(); if (dit) dit.stop(); freeURLs(); cur = {};
  state = st || {view:'home'};
- const v = state.view;
+ const v = state.view; app.className = v;
  if (v === 'obra') await vObra(state.id);
  else if (v === 'fases') await vFases(state.id);
  else if (v === 'rel') await vRel(state.id);
@@ -303,24 +328,38 @@ function installTip(){
   <div style="text-align:right"><button class="chip" data-act="hideInstall" style="margin-top:8px">Ok, entendi</button></div></div>`;
 }
 async function vHome(){
- const obras = (await DB.all('obras')).sort((a, b) => (b.atualizado||0) - (a.atualizado||0));
+ const tab = localStorage.getItem('tab') || 'obras';
  const rels = await DB.all('relatorios');
+ const vazio = (t, d) => `<div class="empty"><b>${t}</b>${d}</div>`;
+ let corpo;
+ if (tab === 'obras') {
+   const obras = (await DB.all('obras')).sort((a, b) => (b.atualizado||0) - (a.atualizado||0));
+   corpo = obras.length ? `<h2>Obras em acompanhamento <span class="count">${obras.length}</span></h2>` + obras.map(o => {
+     const rs = rels.filter(r => r.obraId === o.id).sort((a, b) => b.numero - a.numero);
+     const pg = obraProg(o); const at = (o.fases||[]).filter(f => statusEm(f, Infinity) === 'andamento').map(f => f.nome);
+     return `<button class="card" data-act="obra" data-id="${o.id}">
+       <strong>${esc(o.nome)}</strong><span class="sub">${esc(o.cliente || '')}</span>
+       <small>${at.length ? 'Em andamento: ' + esc(at.join(', ')) : 'Nenhuma fase em andamento'}</small>
+       <small>${rs.length} visita(s)${rs[0] ? ' · última em ' + fmtData(rs[0].data) : ''} · ${pg}% concluído</small>
+       <div class="prog"><i style="width:${pg}%"></i></div></button>`; }).join('')
+   : vazio('Nenhuma obra em acompanhamento', 'Cadastre uma obra para acompanhar as fases e registrar cada visita com fotos e áudios.');
+ } else {
+   const vs = rels.filter(r => r.pontual).sort((a, b) => (b.data || '').localeCompare(a.data || '') || b.numero - a.numero);
+   corpo = vs.length ? `<h2>Visitas pontuais <span class="count">${vs.length}</span></h2>` + vs.map(r => `<button class="card" data-act="rel" data-id="${r.id}">
+       <strong>${esc(r.titulo || r.cliente || 'Visita nº ' + p2(r.numero))}</strong>
+       <span class="sub">${esc([r.titulo ? r.cliente : '', r.endereco].filter(Boolean).join(' · '))}</span>
+       <small>${fmtData(r.data)} · ${r.nFotos || 0} foto(s) · ${r.nAudios || 0} áudio(s)</small></button>`).join('')
+   : vazio('Nenhuma visita pontual', 'Use para levantamentos, vistorias e visitas técnicas que não fazem parte de uma obra acompanhada.');
+ }
  app.innerHTML = `
  <header class="bar"><div class="brand"><img src="truiv-claro.png" alt="TRUÍV"><span>Obras</span></div>
   <button class="icon" data-act="cfg" aria-label="Configurações">${ic('gear')}</button></header>
- <div class="wrap">
-  ${installTip()}
-  ${obras.length ? `<h2>Obras <span class="count">${obras.length}</span></h2>` + obras.map(o => {
-    const rs = rels.filter(r => r.obraId === o.id).sort((a, b) => b.numero - a.numero);
-    const pg = obraProg(o); const at = (o.fases||[]).filter(f => statusEm(f, Infinity) === 'andamento').map(f => f.nome);
-    return `<button class="card" data-act="obra" data-id="${o.id}">
-      <strong>${esc(o.nome)}</strong><span class="sub">${esc(o.cliente || '')}</span>
-      <small>${at.length ? 'Em andamento: ' + esc(at.join(', ')) : 'Nenhuma fase em andamento'}</small>
-      <small>${rs.length} relatório(s)${rs[0] ? ' · última visita ' + fmtData(rs[0].data) : ''} · ${pg}% concluído</small>
-      <div class="prog"><i style="width:${pg}%"></i></div></button>`; }).join('')
-  : `<div class="empty"><b>Nenhuma obra ainda</b>Cadastre a primeira obra para começar a registrar as visitas.</div>`}
- </div>
- <button class="btn big fab" data-act="novaObra">${ic('plus')} Nova obra</button>`;
+ <div class="wrap">${installTip()}${corpo}</div>
+ <button class="btn big fab up" data-act="${tab === 'obras' ? 'novaObra' : 'novaPontual'}">${ic('plus')} ${tab === 'obras' ? 'Nova obra' : 'Nova visita pontual'}</button>
+ <nav class="tabbar">
+  <button class="${tab === 'obras' ? 'on' : ''}" data-act="tab" data-v="obras">${ic('obra')}<span>Acompanhamento de obra</span></button>
+  <button class="${tab === 'pontuais' ? 'on' : ''}" data-act="tab" data-v="pontuais">${ic('pin')}<span>Visitas pontuais</span></button>
+ </nav>`;
 }
 
 /* ================== Formulário de obra ================== */
@@ -443,10 +482,11 @@ function setStatus(f, s){
  if (s === 'concluida') { if (f.iniciadaEm == null || f.iniciadaEm > N) f.iniciadaEm = N; f.concluidaEm = N; }
 }
 
-/* ================== Nova visita / relatório ================== */
-async function novoRel(obraId, tipo='obra'){
+/* ================== Visitas (de obra e pontuais) ================== */
+const tipoRel = r => r.pontual ? 'tecnica' : (r.tipo || 'obra');
+async function novoRel(obraId){
  const num = (await ultimoNum(obraId)) + 1;
- const r = {id:uid(), obraId, numero:num, tipo, data:hoje(), hora:agora(), clima:'', objetivo:'', decisoes:'', equipe:'', servicos:'', pendencias:'', proximos:'',
+ const r = {id:uid(), obraId, numero:num, tipo:'obra', data:hoje(), hora:agora(), clima:'', objetivo:'', decisoes:'', equipe:'', servicos:'', pendencias:'', proximos:'',
    nFotos:0, nAudios:0, criado:Date.now(), atualizado:Date.now()};
  await DB.put('relatorios', r);
  const o = await DB.get('obras', obraId);
@@ -459,51 +499,61 @@ async function novoRel(obraId, tipo='obra'){
  o.atualizado = Date.now(); await DB.put('obras', o);
  go('rel', r.id);
 }
+async function novaPontual(){
+ const num = (await DB.all('relatorios')).filter(r => r.pontual).reduce((a, r) => Math.max(a, r.numero), 0) + 1;
+ const r = {id:uid(), pontual:true, numero:num, titulo:'', cliente:'', endereco:'', data:hoje(), hora:agora(), clima:'', objetivo:'', decisoes:'', equipe:'',
+   servicos:'', pendencias:'', proximos:'', nFotos:0, nAudios:0, criado:Date.now(), atualizado:Date.now()};
+ await DB.put('relatorios', r); pedirPersistencia();
+ go('rel', r.id);
+}
 
 async function vRel(id){
  const rel = await DB.get('relatorios', id); if (!rel) return go('home', null, true);
- const obra = await DB.get('obras', rel.obraId);
+ const obra = rel.pontual ? null : await DB.get('obras', rel.obraId);
+ if (!rel.pontual && !obra) return go('home', null, true);
  const midia = (await DB.by('midia', 'relId', id)).sort((a, b) => a.ordem - b.ordem);
- const ultimo = await ultimoNum(obra.id);
+ const ultimo = obra ? await ultimoNum(obra.id) : rel.numero;
  cur = {rel, obra, midia, N:rel.numero, ctx:'rel', ultimo};
+ const deObra = !!obra;
+ const campo = (f, rot, ph) => `<label>${rot}<input data-f="${f}" value="${esc(rel[f])}" placeholder="${ph}"></label>`;
+ const area = (f, rot, ph) => `<label>${rot}<textarea data-f="${f}" rows="3" placeholder="${ph}">${esc(rel[f])}</textarea></label>`;
  app.innerHTML = `
  <header class="bar"><button class="icon" data-act="back">${ic('back')}</button>
-  <div class="ttl"><h1>${tipoRel(rel) === 'obra' ? 'Visita' : 'Visita técnica'} nº ${p2(rel.numero)}</h1><small>${esc(obra.nome)}</small></div>
-  <button class="icon" data-act="delRel" aria-label="Excluir">${ic('trash')}</button></header>
+  <div class="ttl"><h1>${deObra ? 'Visita de obra' : 'Visita pontual'} nº ${p2(rel.numero)}</h1><small>${esc(deObra ? obra.nome : (rel.titulo || rel.cliente || fmtData(rel.data)))}</small></div>
+  <button class="icon" data-act="delRel" aria-label="Excluir visita">${ic('trash')}</button></header>
  <div class="wrap">
-  ${rel.numero < ultimo ? `<div class="tip">Esta é uma visita antiga. Itens marcados aqui serão registrados como conferidos nela.</div>` : ''}
-  <div class="grid2"><label>Data<input type="date" data-f="data" value="${esc(rel.data)}"></label>
-   <label>Hora<input type="time" data-f="hora" value="${esc(rel.hora)}"></label></div>
-  <label>Clima</label><div class="chips">${CLIMAS.map(c => `<button class="chip ${rel.clima === c ? 'on' : ''}" data-act="clima" data-v="${c}">${c}</button>`).join('')}</div>
-
-  <label>Tipo de visita</label><div class="chips">${[['obra','Visita de obra'],['tecnica','Visita técnica']].map(([v,t]) => `<button class="chip ${tipoRel(rel) === v ? 'on' : ''}" data-act="tipo" data-v="${v}">${t}</button>`).join('')}</div>
-  <label>Objetivo da visita<input data-f="objetivo" value="${esc(rel.objetivo)}" placeholder="${tipoRel(rel) === 'obra' ? 'Ex.: acompanhamento semanal, conferência da alvenaria' : 'Ex.: levantamento do imóvel, vistoria, reunião de definições'}"></label>
-  ${tipoRel(rel) === 'obra' ? `<h2>Fases e conferência <span class="grow"></span><span id="pgrel" class="badge andamento"></span></h2>
-  <div id="fasesbox"></div>
-  <button class="btn ghost full" data-act="outrasFases">${ic('list')} Outras fases</button>` : ''}
-
-  <h2>Fotos <span class="count" id="nf"></span></h2>
+  ${deObra ? '' : `<div class="card" style="padding:2px 14px 14px">${campo('cliente', 'Cliente', 'Nome do cliente')}${campo('endereco', 'Local / endereço', 'Onde foi a visita')}${campo('titulo', 'Assunto (opcional)', 'Ex.: Levantamento para reforma da cozinha')}</div>`}
+  ${rel.numero < ultimo ? `<div class="tip">Esta é uma visita antiga desta obra.</div>` : ''}
   <div class="row"><label class="btn big" style="margin:0;color:#fff">${ic('camera')} Tirar foto<input type="file" accept="image/*" capture="environment" hidden data-up="1"></label>
    <label class="btn big ghost" style="margin:0">${ic('image')} Galeria<input type="file" accept="image/*" multiple hidden data-up="1"></label></div>
-  <div id="fotos" class="fotos"></div>
+  <p class="muted" style="margin:10px 2px 0">Tire a foto e toque em <b>Gravar áudio</b> logo abaixo dela para dizer o que você viu.</p>
+  <div id="fotos"></div>
 
-  <h2>Áudios</h2>
-  <div id="recbox" class="row"></div>
+  <h2>Áudio geral da visita</h2>
+  <div id="recgeral" class="row"></div>
   <div id="audios"></div>
 
-  <h2>Anotações da visita</h2>
-  <label>Presentes na visita<input data-f="equipe" value="${esc(rel.equipe)}" placeholder="Ex.: cliente, mestre João + 3 pedreiros, eletricista"></label>
-  <label>${tipoRel(rel) === 'obra' ? 'Serviços executados' : 'Constatações / o que foi visto'}<textarea data-f="servicos" rows="4" placeholder="${tipoRel(rel) === 'obra' ? 'O que foi feito desde a última visita…' : 'Situação encontrada, medidas, observações…'}">${esc(rel.servicos)}</textarea></label>
-  <label>Decisões e definições com o cliente<textarea data-f="decisoes" rows="3" placeholder="Ex.: cliente aprovou o porcelanato 90x90 cinza; trocar a bancada para quartzo branco…">${esc(rel.decisoes)}</textarea></label>
-  <label>Pendências e pontos de atenção<textarea data-f="pendencias" rows="3" placeholder="Problemas, correções pedidas, materiais em falta…">${esc(rel.pendencias)}</textarea></label>
-  <label>Próximos passos<textarea data-f="proximos" rows="3" placeholder="O que deve acontecer até a próxima visita…">${esc(rel.proximos)}</textarea></label>
-  <p class="muted">Dica: use o microfone do teclado para ditar os textos.</p>
+  ${deObra ? `<details class="more" id="dfases"><summary>${ic('list')} Fases e checklist <span class="grow"></span><span id="pgrel" class="badge andamento"></span></summary>
+   <div id="fasesbox"></div>
+   <button class="btn ghost full" data-act="outrasFases">${ic('list')} Outras fases</button></details>` : ''}
+
+  <details class="more"><summary>${ic('edit')} Informações da visita <span class="grow"></span><span class="muted" style="font-size:12px;font-weight:400">opcional</span></summary>
+   <div class="grid2"><label>Data<input type="date" data-f="data" value="${esc(rel.data)}"></label>
+    <label>Hora<input type="time" data-f="hora" value="${esc(rel.hora)}"></label></div>
+   <label>Clima</label><div class="chips">${CLIMAS.map(c => `<button class="chip ${rel.clima === c ? 'on' : ''}" data-act="clima" data-v="${c}">${c}</button>`).join('')}</div>
+   ${campo('objetivo', 'Objetivo da visita', deObra ? 'Ex.: acompanhamento semanal' : 'Ex.: levantamento, vistoria, reunião no local')}
+   ${campo('equipe', 'Presentes na visita', 'Ex.: cliente, mestre de obras, eletricista')}
+   ${area('servicos', deObra ? 'Serviços executados' : 'Resumo do que foi visto', deObra ? 'O que foi feito desde a última visita…' : 'Situação geral encontrada…')}
+   ${area('decisoes', 'Decisões com o cliente', 'Ex.: aprovou o porcelanato 90x90; trocar bancada para quartzo…')}
+   ${area('pendencias', 'Pendências e pontos de atenção', 'Problemas, correções pedidas, materiais em falta…')}
+   ${area('proximos', 'Próximos passos', 'O que deve acontecer até a próxima visita…')}
+  </details>
  </div>
  <div class="bottombar"><div class="in"><button class="btn big dark" data-act="pdf">${ic('file')} Gerar relatório em PDF</button></div></div>`;
- renderFasesBox(false); renderFotos(); renderAudios(); renderRecBox(); updPgRel();
+ if (deObra) renderFasesBox(false);
+ renderFotos(); renderAudios(); updPgRel();
 }
-const tipoRel = r => r.tipo || 'obra';
-function updPgRel(){ const el = $('#pgrel'); if (el) el.textContent = obraProg(cur.obra, cur.N) + '% da obra'; }
+function updPgRel(){ const el = $('#pgrel'); if (el && cur.obra) el.textContent = obraProg(cur.obra, cur.N) + '% da obra'; }
 function saveRel(){ later('rel', () => { cur.rel.atualizado = Date.now(); return DB.put('relatorios', cur.rel); }); }
 async function updCounts(){
  cur.rel.nFotos = cur.midia.filter(m => m.tipo === 'foto').length;
@@ -523,35 +573,67 @@ async function processImage(file, max=1600, q=0.82){
  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
  return {data: await blob.arrayBuffer(), mime:'image/jpeg', w, h};
 }
+const porOrdem = (a, b) => a.ordem - b.ordem;
+const fotosOrd = (midia = cur.midia) => midia.filter(m => m.tipo === 'foto').sort(porOrdem);
 async function addPhotos(files){
  if (!files.length) return;
  toast(`Salvando ${files.length} foto(s)…`);
- const fs = cur.midia.filter(m => m.tipo === 'foto');
+ const fs = fotosOrd();
  let ordem = fs.reduce((a, m) => Math.max(a, m.ordem), 0);
- const faseAtiva = cur.obra.fases.find(f => statusEm(f, Infinity) === 'andamento');
- const ultimaFase = fs.length ? fs[fs.length - 1].faseId : (faseAtiva ? faseAtiva.id : '');
+ const faseAtiva = cur.obra ? cur.obra.fases.find(f => statusEm(f, Infinity) === 'andamento') : null;
+ const faseId = fs.length ? (fs[fs.length - 1].faseId || '') : (faseAtiva ? faseAtiva.id : '');
+ let ultima = null;
  for (const f of files) {
    try { const p = await processImage(f);
-     const m = {id:uid(), relId:cur.rel.id, tipo:'foto', ...p, legenda:'', faseId:ultimaFase || '', ordem:++ordem, criado:Date.now()};
-     await DB.put('midia', m); cur.midia.push(m);
+     const m = {id:uid(), relId:cur.rel.id, tipo:'foto', ...p, legenda:'', faseId, ordem:++ordem, criado:Date.now()};
+     await DB.put('midia', m); cur.midia.push(m); ultima = m;
    } catch (e) { toast('Não foi possível salvar uma das fotos: ' + e.message); }
  }
- await updCounts(); renderFotos(); toast('Foto(s) salva(s)');
+ await updCounts(); renderFotos();
+ if (ultima) { toast('Foto salva — agora grave o áudio dela'); $('#f-' + ultima.id)?.scrollIntoView({behavior:'smooth', block:'start'}); }
 }
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function renderFotos(){
- const fs = cur.midia.filter(m => m.tipo === 'foto').sort((a, b) => a.ordem - b.ordem);
- $('#nf').textContent = fs.length || '';
- const opts = cur.obra.fases.map(f => [f.id, f.nome]);
- $('#fotos').innerHTML = fs.map((m, i) => `<div class="foto"><div class="ph"><img src="${mURL(m)}" alt="" loading="lazy"><span class="n">${i + 1}</span>
-   <button class="mini" data-act="delMid" data-id="${m.id}" aria-label="Excluir foto">${ic('trash')}</button>
-   ${i ? `<button class="mini l" data-act="movMid" data-id="${m.id}" aria-label="Mover para antes">${ic('left')}</button>` : ''}</div>
-   <input data-mid="${m.id}" data-mf="legenda" value="${esc(m.legenda)}" placeholder="Legenda…">
-   <select data-mid="${m.id}" data-mf="faseId"><option value="">Fase: geral</option>${opts.map(([v, n]) => `<option value="${v}" ${m.faseId === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`).join('');
+ const box = $('#fotos'); if (!box) return;
+ const fs = fotosOrd(), fases = cur.obra ? cur.obra.fases : [];
+ box.innerHTML = fs.map((m, i) => {
+   const auds = cur.midia.filter(a => a.tipo === 'audio' && a.fotoId === m.id).sort(porOrdem);
+   const aqui = Rec.on && Rec.fotoId === m.id;
+   return `<div class="fcard" id="f-${m.id}">
+    <div class="ph"><img src="${mURL(m)}" alt="" loading="lazy"><span class="n">Foto ${i + 1}</span>
+     <button class="mini" data-act="delMid" data-id="${m.id}" aria-label="Excluir foto">${ic('trash')}</button>
+     ${i ? `<button class="mini l" data-act="movMid" data-id="${m.id}" aria-label="Mover para cima">${ic('up')}</button>` : ''}</div>
+    <div class="fbody">
+     <div class="row">${aqui ? `<button class="btn big rec on" data-act="stopRec">${ic('stop')} Parar · <span id="rt">${fmtDur((Date.now() - Rec.t0) / 1000)}</span></button>`
+       : `<button class="btn big rec" data-act="recFoto" data-id="${m.id}" ${Rec.on ? 'disabled' : ''}>${ic('mic')} ${auds.length ? 'Gravar mais' : 'Gravar áudio'}</button>`}
+      ${SR ? `<button class="btn big ghost" data-act="ditar" data-id="${m.id}" style="flex:0 0 auto">${ic('type')} Ditar</button>` : ''}</div>
+     ${auds.map((a, k) => `<div class="aitem"><span class="muted" style="font-size:12px;min-width:34px">${fmtDur(a.dur)}</span><audio controls preload="metadata" src="${mURL(a)}"></audio>
+       <button class="iconbtn" data-act="delMid" data-id="${a.id}" aria-label="Excluir áudio">${ic('trash')}</button></div>`).join('')}
+     <textarea data-mid="${m.id}" data-mf="legenda" rows="3" placeholder="O que você viu nesta foto (vai escrito no PDF)">${esc(m.legenda)}</textarea>
+     ${fases.length ? `<select data-mid="${m.id}" data-mf="faseId"><option value="">Fase: geral</option>${fases.map(f => `<option value="${f.id}" ${m.faseId === f.id ? 'selected' : ''}>Fase: ${esc(f.nome)}</option>`).join('')}</select>` : ''}
+    </div></div>`; }).join('');
+}
+
+/* ---- Ditado (voz para texto; em muitos celulares precisa de internet) ---- */
+let dit = null;
+function ditar(id, btn){
+ if (dit) { dit.stop(); return; }
+ if (Rec.on) { toast('Pare a gravação antes de ditar'); return; }
+ const ta = app.querySelector(`textarea[data-mid="${id}"]`), m = cur.midia.find(x => x.id === id);
+ const r = new SR(); r.lang = 'pt-BR'; r.continuous = true; r.interimResults = true;
+ const base = ta.value.trim() ? ta.value.trim() + ' ' : '';
+ r.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; ta.value = base + t.trim(); m.legenda = ta.value; later('m' + m.id, () => DB.put('midia', m), 600); };
+ r.onerror = e => toast(e.error === 'network' ? 'O ditado precisa de internet neste celular. Grave o áudio e escreva depois.' : e.error === 'not-allowed' ? 'Permita o uso do microfone para ditar' : e.error === 'no-speech' ? 'Não ouvi nada. Tente de novo.' : 'Ditado interrompido');
+ r.onend = () => { dit = null; btn.classList.remove('on'); btn.innerHTML = `${ic('type')} Ditar`; };
+ try { r.start(); } catch (e) { toast('Não foi possível iniciar o ditado'); return; }
+ dit = r; btn.classList.add('on'); btn.innerHTML = `${ic('stop')} Parar`;
 }
 
 /* ---- Áudio ---- */
 const Rec = {on:false};
-async function startRec(){
+async function startRec(fotoId=null){
+ if (Rec.on) return;
+ if (dit) dit.stop();
  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { toast('Este navegador não grava áudio'); return; }
  let stream;
  try { stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
@@ -566,32 +648,41 @@ async function startRec(){
    const type = (mr.mimeType || mime || 'audio/webm').split(';')[0];
    const blob = new Blob(chunks, {type}); const dur = (Date.now() - t0) / 1000;
    if (blob.size) {
-     const m = {id:uid(), relId, tipo:'audio', data: await blob.arrayBuffer(), mime:type, dur, nota:'', ordem:Date.now(), criado:Date.now()};
+     const m = {id:uid(), relId, tipo:'audio', fotoId:fotoId || '', data: await blob.arrayBuffer(), mime:type, dur, nota:'', ordem:Date.now(), criado:Date.now()};
      await DB.put('midia', m);
-     if (cur.rel && cur.rel.id === relId) { cur.midia.push(m); await updCounts(); renderAudios(); }
+     if (cur.rel && cur.rel.id === relId) { cur.midia.push(m); await updCounts(); }
      else { const r = await DB.get('relatorios', relId); if (r) { r.nAudios = (r.nAudios || 0) + 1; await DB.put('relatorios', r); } }
      toast('Áudio salvo');
    }
-   renderRecBox();
+   if (cur.rel && cur.rel.id === relId) { renderFotos(); renderAudios(); }
  };
- mr.start(1000); Object.assign(Rec, {on:true, mr, t0});
+ mr.start(1000); Object.assign(Rec, {on:true, mr, t0, fotoId});
  try { Rec.lock = await navigator.wakeLock?.request('screen'); } catch (e) {}
  Rec.timer = setInterval(() => { const el = $('#rt'); if (el) el.textContent = fmtDur((Date.now() - t0) / 1000); }, 500);
- renderRecBox();
+ renderFotos(); renderAudios();
 }
 function stopRec(){ if (Rec.mr && Rec.mr.state !== 'inactive') Rec.mr.stop(); }
-function renderRecBox(){
- const b = $('#recbox'); if (!b) return;
- b.innerHTML = Rec.on ? `<button class="btn big rec on" data-act="stopRec">${ic('stop')} Parar · <span id="rt">${fmtDur((Date.now() - Rec.t0) / 1000)}</span></button>`
-   : `<button class="btn big rec" data-act="rec">${ic('mic')} Gravar áudio</button>`;
-}
 function renderAudios(){
- const as = cur.midia.filter(m => m.tipo === 'audio').sort((a, b) => a.ordem - b.ordem);
- $('#audios').innerHTML = as.map((m, i) => `<div class="aud"><div class="ah"><b>Áudio ${i + 1}</b>
+ const b = $('#recgeral');
+ if (b) b.innerHTML = Rec.on && !Rec.fotoId ? `<button class="btn big rec on" data-act="stopRec">${ic('stop')} Parar · <span id="rt">${fmtDur((Date.now() - Rec.t0) / 1000)}</span></button>`
+   : `<button class="btn big ghost" data-act="rec" ${Rec.on ? 'disabled' : ''}>${ic('mic')} Gravar áudio geral</button>`;
+ const box = $('#audios'); if (!box) return;
+ const ids = new Set(fotosOrd().map(f => f.id));
+ const as = cur.midia.filter(m => m.tipo === 'audio' && !ids.has(m.fotoId)).sort(porOrdem);
+ box.innerHTML = as.map((m, i) => `<div class="aud"><div class="ah"><b>Áudio geral ${i + 1}</b>
    <small>${fmtDur(m.dur)} · ${new Date(m.criado).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})}</small>
    <button class="iconbtn" data-act="delMid" data-id="${m.id}" aria-label="Excluir áudio">${ic('trash')}</button></div>
    <audio controls preload="metadata" src="${mURL(m)}"></audio>
-   <textarea data-mid="${m.id}" data-mf="nota" rows="2" placeholder="Resumo do áudio (opcional) — vai para o PDF">${esc(m.nota)}</textarea></div>`).join('');
+   <textarea data-mid="${m.id}" data-mf="nota" rows="2" placeholder="Resumo do áudio (opcional) — vai escrito no PDF">${esc(m.nota)}</textarea></div>`).join('');
+}
+/* Nome do arquivo de cada áudio, usado no envio e citado no PDF */
+function nomeAudio(a, midia){
+ const fotos = fotosOrd(midia);
+ const i = a.fotoId ? fotos.findIndex(f => f.id === a.fotoId) : -1;
+ if (i >= 0) { const irm = midia.filter(x => x.tipo === 'audio' && x.fotoId === a.fotoId).sort(porOrdem); const k = irm.indexOf(a); return `Foto_${p2(i + 1)}_audio${k > 0 ? '_' + (k + 1) : ''}`; }
+ const ids = new Set(fotos.map(f => f.id));
+ const gerais = midia.filter(x => x.tipo === 'audio' && !ids.has(x.fotoId)).sort(porOrdem);
+ return `Audio_geral_${p2(gerais.indexOf(a) + 1)}`;
 }
 
 /* ================== Tela: configurações ================== */
@@ -613,7 +704,7 @@ async function vCfg(){
   ${logo ? `<img class="logoprev" src="${URL.createObjectURL(new Blob([logo.data], {type:'image/jpeg'}))}" alt="">` : ''}
   <div class="row"><label class="btn ghost" style="margin:0">Trocar logo<input type="file" accept="image/*" hidden id="logoIn"></label>
    ${CFG.logo ? `<button class="btn ghost" data-act="logoPadrao">Usar logo TRUÍV</button>` : ''}</div>
-  <div class="grid2"><label>Fotos no PDF<select data-c="porLinha"><option value="2" ${CFG.porLinha === '2' ? 'selected' : ''}>2 por linha</option><option value="1" ${CFG.porLinha === '1' ? 'selected' : ''}>1 por linha (grandes)</option></select></label>
+  <div class="grid2"><label>Fotos no PDF<select data-c="layoutFotos"><option value="lado" ${(CFG.layoutFotos || 'lado') === 'lado' ? 'selected' : ''}>Foto com texto ao lado</option><option value="2" ${CFG.layoutFotos === '2' ? 'selected' : ''}>2 por linha</option><option value="1" ${CFG.layoutFotos === '1' ? 'selected' : ''}>1 por linha (grandes)</option></select></label>
    <label>Tamanho do PDF<select data-c="qualidade"><option value="normal" ${CFG.qualidade === 'normal' ? 'selected' : ''}>Alta qualidade</option><option value="leve" ${CFG.qualidade === 'leve' ? 'selected' : ''}>Leve (WhatsApp)</option></select></label></div>
 
   <h2>Backup</h2>
@@ -666,7 +757,7 @@ async function shareFiles(files, title){
  return false;
 }
 function baixar(blob, nome){ const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
-function audioFile(m, i){ const ext = m.mime.includes('mp4') ? 'm4a' : m.mime.includes('ogg') ? 'ogg' : 'weba'; return new File([m.data], `Audio_${p2(i + 1)}_visita_${p2(cur.rel.numero)}.${ext}`, {type:m.mime}); }
+function audioFile(m){ const ext = m.mime.includes('mp4') ? 'm4a' : m.mime.includes('ogg') ? 'ogg' : 'weba'; return new File([m.data], `${nomeAudio(m, cur.midia)}.${ext}`, {type:m.mime}); }
 
 /* ================== Gerador de PDF próprio (funciona offline) ================== */
 const HELV = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278, 556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,
@@ -753,6 +844,7 @@ async function jpegPara(m, leve){
 }
 
 async function gerarPDF(obra, rel, midia){
+ obra = obra || {nome: rel.titulo || rel.cliente || 'Visita técnica', cliente: rel.titulo ? rel.cliente : '', endereco: rel.endereco};
  const C = {marrom:'#30261b', terra:'#9e532f', vinho:'#6b342a', mut:'#7b7068', linha:'#e6dfd6', soft:'#f4efe8', ok:'#4f6b3a'};
  const pdf = new PDF(), W = pdf.W, H = pdf.H, M = 42, CW = W - 2 * M, N = rel.numero, leve = CFG.qualidade === 'leve';
  const deObra = tipoRel(rel) === 'obra', TIT = deObra ? 'RELATÓRIO DE VISITA DE OBRA' : 'RELATÓRIO DE VISITA TÉCNICA';
@@ -815,6 +907,74 @@ async function gerarPDF(obra, rel, midia){
  const bw = CW - 70; pdf.rect(M, y + 16, bw, 8, '#e9e2d9'); if (pg) pdf.rect(M, y + 16, bw * pg / 100, 8, C.terra);
  y += 44; }
 
+ // Fotos
+ const fotos = fotosOrd(midia);
+ if (fotos.length) {
+   const modo = CFG.layoutFotos || 'lado';
+   const nomeFase = id => (fases.find(f => f.id === id) || {}).nome;
+   const audiosDe = id => midia.filter(a => a.tipo === 'audio' && a.fotoId === id).sort(porOrdem);
+   if (modo === 'lado') {
+     // Foto à esquerda, o que foi visto à direita
+     const iw0 = 262, ihMax = 250, gap = 16, tx = M + iw0 + gap, tW = CW - iw0 - gap;
+     titulo('Registro fotográfico', 200);
+     for (let i = 0; i < fotos.length; i++) {
+       const m = fotos[i], im = await jpegPara(m, leve);
+       let w = iw0, h = iw0 * im.h / im.w; if (h > ihMax) { h = ihMax; w = ihMax * im.w / im.h; }
+       const nf = nomeFase(m.faseId), auds = audiosDe(m.id);
+       const ls = wrap(m.legenda || '', 10, false, tW).filter((l, k, arr) => l || k < arr.length - 1);
+       const audTxt = auds.length ? wrap('Áudio: ' + auds.map(a => `${nomeAudio(a, midia)} (${fmtDur(a.dur)})`).join(', '), 8, false, tW) : [];
+       const textH = 16 + (nf ? 14 : 0) + ls.length * 14 + (audTxt.length ? 6 + audTxt.length * 11 : 0);
+       const rh = Math.max(h, textH) + 22;
+       cabe(rh);
+       const idx = pdf.addImage(im.bytes, im.w, im.h);
+       pdf.rect(M, y, iw0, h, C.soft); pdf.image(idx, M + (iw0 - w) / 2, y, w, h);
+       let ty = y + 11;
+       pdf.text(tx, ty, `Foto ${i + 1}`, 10.5, true, C.terra); ty += 16;
+       if (nf) { pdf.spaced(tx, ty - 2, nf.toUpperCase(), 7, true, C.mut, .5); ty += 12; }
+       ls.forEach(l => { pdf.text(tx, ty + 2, l, 10, false, C.marrom); ty += 14; });
+       if (!ls.length && !auds.length) { pdf.text(tx, ty + 2, '(sem descrição)', 9, false, '#b9aea2'); }
+       if (audTxt.length) { ty += 6; audTxt.forEach(l => { pdf.text(tx, ty + 2, l, 8, false, C.mut); ty += 11; }); }
+       y += rh;
+       if (i < fotos.length - 1) pdf.line(M, y - 11, W - M, y - 11, C.linha, .5);
+     }
+   } else {
+     const per = modo === '1' ? 1 : 2, gap = 14, cwid = (CW - gap * (per - 1)) / per, bh = per === 1 ? 340 : cwid * 0.75;
+     titulo('Registro fotográfico', bh + 30);
+     for (let i = 0; i < fotos.length; i += per) {
+       const row = fotos.slice(i, i + per);
+       const caps = row.map(m => wrap(m.legenda || '', 8.5, false, cwid).filter(Boolean).slice(0, 5));
+       const rh = bh + 8 + 12 + Math.max(...caps.map(c => c.length)) * 11 + 12;
+       cabe(rh);
+       for (let j = 0; j < row.length; j++) {
+         const m = row[j], x = M + j * (cwid + gap), im = await jpegPara(m, leve), idx = pdf.addImage(im.bytes, im.w, im.h);
+         pdf.rect(x, y, cwid, bh, C.soft);
+         const s = Math.min(cwid / im.w, bh / im.h), iw = im.w * s, ih = im.h * s;
+         pdf.image(idx, x + (cwid - iw) / 2, y + (bh - ih) / 2, iw, ih);
+         const nf = nomeFase(m.faseId), aud = audiosDe(m.id).length ? ' · com áudio' : '';
+         pdf.text(x, y + bh + 17, `Foto ${i + j + 1}`, 8.5, true, C.terra);
+         if (nf || aud) pdf.text(x + tw(`Foto ${i + j + 1}`, 8.5, true) + 6, y + bh + 17, (nf ? '· ' + nf : '') + aud, 8.5, false, C.mut);
+         caps[j].forEach((l, k) => pdf.text(x, y + bh + 29 + k * 11, l, 8.5, false, C.marrom));
+       }
+       y += rh;
+     }
+   }
+ }
+
+ // Textos
+ if (rel.servicos) { titulo(deObra ? 'Serviços executados' : 'Constatações'); paragrafo(rel.servicos); }
+ if (rel.decisoes) { titulo('Decisões e definições com o cliente'); paragrafo(rel.decisoes); }
+ if (rel.pendencias) { titulo('Pendências e pontos de atenção'); paragrafo(rel.pendencias); }
+ if (rel.proximos) { titulo('Próximos passos'); paragrafo(rel.proximos); }
+
+ const idsFotos = new Set(fotosOrd(midia).map(f => f.id));
+ const audios = midia.filter(m => m.tipo === 'audio' && !idsFotos.has(m.fotoId));
+ if (audios.length) {
+   titulo('Áudios gerais da visita');
+   audios.sort(porOrdem).forEach(a => { cabe(30); pdf.text(M, y + 10, `${nomeAudio(a, midia)} (${fmtDur(a.dur)})`, 9.5, true, C.terra); y += 16;
+     if (a.nota && a.nota.trim()) paragrafo(a.nota, 9.5); else y += 4; });
+   y += 6;
+ }
+
  // Cronograma de fases
  if (fases.length) {
    titulo('Fases da obra', 30);
@@ -864,44 +1024,6 @@ async function gerarPDF(obra, rel, midia){
    }
  }
 
- // Textos
- if (rel.servicos) { titulo(deObra ? 'Serviços executados' : 'Constatações'); paragrafo(rel.servicos); }
- if (rel.decisoes) { titulo('Decisões e definições com o cliente'); paragrafo(rel.decisoes); }
- if (rel.pendencias) { titulo('Pendências e pontos de atenção'); paragrafo(rel.pendencias); }
- if (rel.proximos) { titulo('Próximos passos'); paragrafo(rel.proximos); }
-
- const audios = midia.filter(m => m.tipo === 'audio');
- const comNota = audios.filter(a => a.nota && a.nota.trim());
- if (comNota.length) {
-   titulo('Registros de áudio');
-   audios.forEach((a, i) => { if (!a.nota || !a.nota.trim()) return; cabe(30); pdf.text(M, y + 10, `Áudio ${i + 1} (${fmtDur(a.dur)})`, 9.5, true, C.terra); y += 16; paragrafo(a.nota, 9.5); });
- }
-
- // Fotos
- const fotos = midia.filter(m => m.tipo === 'foto').sort((a, b) => a.ordem - b.ordem);
- if (fotos.length) {
-   const per = CFG.porLinha === '1' ? 1 : 2, gap = 14, cwid = (CW - gap * (per - 1)) / per, bh = per === 1 ? 340 : cwid * 0.75;
-   titulo('Registro fotográfico', bh + 30);
-   const nomeFase = id => (fases.find(f => f.id === id) || {}).nome;
-   for (let i = 0; i < fotos.length; i += per) {
-     const row = fotos.slice(i, i + per);
-     const caps = row.map(m => wrap(m.legenda || '', 8.5, false, cwid).filter(Boolean).slice(0, 4));
-     const rh = bh + 8 + 12 + Math.max(...caps.map(c => c.length)) * 11 + 12;
-     cabe(rh);
-     for (let j = 0; j < row.length; j++) {
-       const m = row[j], x = M + j * (cwid + gap), im = await jpegPara(m, leve), idx = pdf.addImage(im.bytes, im.w, im.h);
-       pdf.rect(x, y, cwid, bh, C.soft);
-       const s = Math.min(cwid / im.w, bh / im.h), iw = im.w * s, ih = im.h * s;
-       pdf.image(idx, x + (cwid - iw) / 2, y + (bh - ih) / 2, iw, ih);
-       const nf = nomeFase(m.faseId);
-       pdf.text(x, y + bh + 17, `Foto ${i + j + 1}`, 8.5, true, C.terra);
-       if (nf) pdf.text(x + tw(`Foto ${i + j + 1}`, 8.5, true) + 6, y + bh + 17, '· ' + nf, 8.5, false, C.mut);
-       caps[j].forEach((l, k) => pdf.text(x, y + bh + 29 + k * 11, l, 8.5, false, C.marrom));
-     }
-     y += rh;
-   }
- }
-
  // Assinatura
  if (CFG.responsavel) {
    cabe(90); y += 46; const cx = W / 2;
@@ -926,7 +1048,7 @@ async function gerarPDF(obra, rel, midia){
 async function acaoPDF(){
  flush(); toast('Gerando o PDF…', 8000);
  const blob = await gerarPDF(cur.obra, cur.rel, cur.midia);
- const nome = `Relatorio_${tipoRel(cur.rel) === 'obra' ? 'Visita_Obra' : 'Visita_Tecnica'}_${p2(cur.rel.numero)}_${slug(cur.obra.nome)}_${cur.rel.data}.pdf`;
+ const nome = `Relatorio_${tipoRel(cur.rel) === 'obra' ? 'Visita_Obra' : 'Visita_Tecnica'}_${p2(cur.rel.numero)}_${slug(cur.obra ? cur.obra.nome : (cur.rel.cliente || cur.rel.titulo || 'visita'))}_${cur.rel.data}.pdf`;
  const file = new File([blob], nome, {type:'application/pdf'});
  const audios = cur.midia.filter(m => m.tipo === 'audio');
  $('#toast').classList.remove('show');
@@ -955,11 +1077,11 @@ app.addEventListener('click', async e => {
   case 'rel': go('rel', id); break;
   case 'novaObra': obraForm(); break;
   case 'editObra': obraForm(await DB.get('obras', id)); break;
-  case 'novoRel': { const ov = sheet(`<h3>Nova visita</h3><p class="muted">Que tipo de visita é esta?</p>
-   <button class="card" data-t="obra"><strong>Visita de obra</strong><span class="sub">Acompanhamento com fases, checklists, fotos e andamento</span></button>
-   <button class="card" data-t="tecnica"><strong>Visita técnica ao cliente</strong><span class="sub">Levantamento, vistoria ou reunião no local — sem fases da obra</span></button>
-   <div class="row"><button class="btn ghost" data-close>Cancelar</button></div>`);
-   ov.querySelectorAll('[data-t]').forEach(el => el.onclick = () => { ov.remove(); novoRel(id, el.dataset.t); }); break; }
+  case 'novoRel': await novoRel(id); break;
+  case 'novaPontual': await novaPontual(); break;
+  case 'tab': localStorage.setItem('tab', b.dataset.v); render(state); break;
+  case 'recFoto': startRec(id); break;
+  case 'ditar': ditar(id, b); break;
   case 'install': if (installEvt) { installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(state); } break;
   case 'hideInstall': localStorage.setItem('hideInstall', '1'); $('#install')?.remove(); break;
   case 'tipo': flush(); cur.rel.tipo = b.dataset.v; await DB.put('relatorios', cur.rel); render(state); break;
@@ -983,10 +1105,14 @@ app.addEventListener('click', async e => {
    cur.obra.fases.push({id:uid(), nome:nome.trim(), iniciadaEm:null, concluidaEm:null, itens:(modelo ? modelo[1] : []).map(t => ({id:uid(), txt:t, okEm:null, okData:null}))});
    cur.abertas.add(cur.obra.fases[cur.obra.fases.length - 1].id); await saveObra(); renderFasesBox(true); break; }
   case 'outrasFases': outrasFases(); break;
-  case 'rec': startRec(); break;
+  case 'rec': startRec(null); break;
   case 'stopRec': stopRec(); break;
-  case 'delMid': { const m = cur.midia.find(x => x.id === id); if (!confirm(m.tipo === 'foto' ? 'Excluir esta foto?' : 'Excluir este áudio?')) break;
-   await DB.del('midia', id); cur.midia = cur.midia.filter(x => x.id !== id); await updCounts(); m.tipo === 'foto' ? renderFotos() : renderAudios(); break; }
+  case 'delMid': { const m = cur.midia.find(x => x.id === id); if (!m) break;
+   const filhos = m.tipo === 'foto' ? cur.midia.filter(a => a.tipo === 'audio' && a.fotoId === m.id) : [];
+   if (!confirm(m.tipo === 'foto' ? (filhos.length ? `Excluir esta foto e ${filhos.length} áudio(s) dela?` : 'Excluir esta foto?') : 'Excluir este áudio?')) break;
+   for (const x of [m, ...filhos]) { await DB.del('midia', x.id); }
+   const fora = new Set([m.id, ...filhos.map(x => x.id)]); cur.midia = cur.midia.filter(x => !fora.has(x.id));
+   await updCounts(); renderFotos(); renderAudios(); break; }
   case 'movMid': { const fs = cur.midia.filter(m => m.tipo === 'foto').sort((a, b) => a.ordem - b.ordem); const i = fs.findIndex(m => m.id === id);
    if (i > 0) { const t = fs[i].ordem; fs[i].ordem = fs[i - 1].ordem; fs[i - 1].ordem = t; await DB.put('midia', fs[i]); await DB.put('midia', fs[i - 1]); renderFotos(); } break; }
   case 'delRel': if (confirm(`Excluir a visita nº ${p2(cur.rel.numero)} com suas fotos e áudios? Isso não pode ser desfeito.`)) {
@@ -1014,7 +1140,8 @@ function outrasFases(){
 app.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.additem) { e.preventDefault(); addItem(e.target.dataset.additem, e.target); } });
 app.addEventListener('input', e => {
  const t = e.target;
- if (t.dataset.f && cur.rel && !t.dataset.act) { cur.rel[t.dataset.f] = t.value; saveRel(); }
+ if (t.dataset.f && cur.rel && !t.dataset.act) { cur.rel[t.dataset.f] = t.value; saveRel();
+   if (cur.rel.pontual && ['cliente', 'titulo'].includes(t.dataset.f)) { const sm = $('.bar .ttl small'); if (sm) sm.textContent = cur.rel.titulo || cur.rel.cliente || fmtData(cur.rel.data); } }
  if (t.dataset.mf) { const m = cur.midia.find(x => x.id === t.dataset.mid); if (m) { m[t.dataset.mf] = t.value; later('m' + m.id, () => DB.put('midia', m), 600); } }
  if (t.dataset.c) { CFG[t.dataset.c] = t.value; later('cfg', saveCfg); }
 });

@@ -1,5 +1,5 @@
 // TRUÍV Obras — funciona offline: guarda o app no aparelho e atualiza em segundo plano.
-const CACHE = 'truiv-obras-v1';
+const CACHE = 'truiv-obras-v2';
 const ARQS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './logo-truiv.jpg', './truiv-claro.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
