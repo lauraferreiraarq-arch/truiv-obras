@@ -40,7 +40,7 @@ h2 .grow{flex:1}
 .card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;color:inherit}
 button.card{cursor:pointer}
 button.card:active{background:var(--soft)}
-.card strong{display:block;font-size:17px}
+.card strong{display:block;font-size:17px;overflow-wrap:anywhere}
 .card .sub{display:block;color:var(--mut);font-size:14px}
 .card small{display:block;color:var(--mut);font-size:13px;margin-top:6px}
 .prog{height:6px;background:var(--soft);border-radius:6px;overflow:hidden;margin-top:10px}
@@ -150,6 +150,7 @@ details.more .grow{flex:1}
 details.more[open]{padding-bottom:14px}
 .btn[disabled]{opacity:.45;pointer-events:none}
 .btn.ghost.on{border-color:var(--danger);color:var(--danger)}
+.aitem.trans{color:var(--terracota);font-weight:650;font-size:14px;background:#f6e6dc;border-radius:10px;padding:10px 12px}
 </style>
 </head>
 <body>
@@ -157,7 +158,7 @@ details.more[open]{padding-bottom:14px}
 <div id="toast"></div>
 <script>
 'use strict';
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 
 /* ================== Modelos de fases e checklists ================== */
 const MODELO_FASES = [
@@ -192,7 +193,7 @@ const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${p2(d.get
 const agora = () => { const d = new Date(); return `${p2(d.getHours())}:${p2(d.getMinutes())}`; };
 const fmtData = s => { if (!s) return ''; const [y,m,d] = s.split('-'); return `${d}/${m}/${y}`; };
 const fmtDur = s => { s = Math.round(s||0); return `${Math.floor(s/60)}:${p2(s%60)}`; };
-const fmtMB = b => b > 1048576 ? (b/1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b/1024)) + ' KB';
+const fmtMB = b => !b ? '0 KB' : b > 1048576 ? (b/1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b/1024)) + ' KB';
 const slug = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'_').replace(/^_|_$/g,'').slice(0,40);
 let toastT;
 function toast(msg, ms=2600){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'), ms); }
@@ -227,8 +228,10 @@ const ic = n => `<svg viewBox="0 0 24 24" class="ic" fill="none" stroke="current
 const DB = {
  db: null,
  open(){ return new Promise((res, rej) => {
-   const r = indexedDB.open('truiv-obras', 1);
-   r.onupgradeneeded = () => { const d = r.result;
+   const r = indexedDB.open('truiv-obras', 2);
+   r.onupgradeneeded = e => { const d = r.result;
+     if (e.oldVersion < 2 && e.oldVersion >= 1) { d.createObjectStore('pdfs', {keyPath:'id'}); return; }
+     d.createObjectStore('pdfs', {keyPath:'id'});
      d.createObjectStore('obras', {keyPath:'id'});
      d.createObjectStore('relatorios', {keyPath:'id'}).createIndex('obraId', 'obraId');
      d.createObjectStore('midia', {keyPath:'id'}).createIndex('relId', 'relId');
@@ -251,7 +254,7 @@ const CFG_PADRAO = {
  empresa:'TRUÍV', responsavel:'', registro:'',
  contato:'(88) 92181-7123 · truiv.con@gmail.com · @truiv.con',
  endereco:'Av. Quatorze de Janeiro, 158, Centro, Cruz-CE',
- slogan:'Traço à chave.', layoutFotos:'lado', qualidade:'normal', logo:null,
+ slogan:'Traço à chave.', layoutFotos:'lado', transcrever:true, apagarAudio:true, modeloVoz:'base', qualidade:'normal', logo:null,
 };
 let CFG = {...CFG_PADRAO};
 let LOGO_PADRAO = null;
@@ -348,7 +351,7 @@ async function vHome(){
    corpo = vs.length ? `<h2>Visitas pontuais <span class="count">${vs.length}</span></h2>` + vs.map(r => `<button class="card" data-act="rel" data-id="${r.id}">
        <strong>${esc(r.titulo || r.cliente || 'Visita nº ' + p2(r.numero))}</strong>
        <span class="sub">${esc([r.titulo ? r.cliente : '', r.endereco].filter(Boolean).join(' · '))}</span>
-       <small>${fmtData(r.data)} · ${r.nFotos || 0} foto(s) · ${r.nAudios || 0} áudio(s)</small></button>`).join('')
+       <small>${fmtData(r.data)} · ${r.arquivada ? 'só o PDF guardado' : `${r.nFotos || 0} foto(s) · ${r.nAudios || 0} áudio(s)${r.pdfEm ? ' · PDF salvo' : ''}`}</small></button>`).join('')
    : vazio('Nenhuma visita pontual', 'Use para levantamentos, vistorias e visitas técnicas que não fazem parte de uma obra acompanhada.');
  }
  app.innerHTML = `
@@ -397,7 +400,7 @@ function obraForm(o){
  if (del) del.onclick = async () => {
    if (!confirm(`Excluir a obra "${o.nome}" com todos os relatórios, fotos e áudios? Isso não pode ser desfeito.`)) return;
    const rs = await DB.by('relatorios', 'obraId', o.id);
-   for (const r of rs) { for (const m of await DB.by('midia', 'relId', r.id)) await DB.del('midia', m.id); await DB.del('relatorios', r.id); }
+   for (const r of rs) { for (const m of await DB.by('midia', 'relId', r.id)) await DB.del('midia', m.id); await DB.del('pdfs', r.id); await DB.del('relatorios', r.id); }
    await DB.del('obras', o.id); ov.remove(); toast('Obra excluída'); go('home', null, true);
  };
  const bk = ov.querySelector('[data-backup]'); if (bk) bk.onclick = () => exportBackup(o.id);
@@ -422,7 +425,7 @@ async function vObra(id){
   <h2>Visitas e relatórios <span class="count">${rs.length}</span></h2>
   ${rs.length ? rs.map(r => `<button class="card" data-act="rel" data-id="${r.id}">
     <strong>${tipoRel(r) === 'obra' ? 'Visita de obra' : 'Visita técnica'} nº ${p2(r.numero)} · ${fmtData(r.data)}</strong>
-    <small>${r.objetivo ? esc(r.objetivo) + '<br>' : ''}${tipoRel(r) === 'obra' ? obraProg(o, r.numero) + '% · ' : ''} ${r.nFotos || 0} foto(s) · ${r.nAudios || 0} áudio(s)${r.clima ? ' · ' + esc(r.clima) : ''}</small></button>`).join('')
+    <small>${r.objetivo ? esc(r.objetivo) + '<br>' : ''}${tipoRel(r) === 'obra' ? obraProg(o, r.numero) + '% · ' : ''} ${r.arquivada ? 'só o PDF guardado' : `${r.nFotos || 0} foto(s) · ${r.nAudios || 0} áudio(s)${r.pdfEm ? ' · PDF salvo' : ''}`}</small></button>`).join('')
   : '<p class="muted">Nenhuma visita registrada ainda.</p>'}
   <h2>Fases da obra <span class="grow"></span><button class="chip" data-act="fases" data-id="${o.id}">${ic('list')} Abrir checklists</button></h2>
   ${fs.length ? fs.map((f, i) => faseLinha(f, i, Infinity, `data-act="fases" data-id="${o.id}"`)).join('') : '<p class="muted">Nenhuma fase cadastrada.</p>'}
@@ -511,6 +514,7 @@ async function vRel(id){
  const rel = await DB.get('relatorios', id); if (!rel) return go('home', null, true);
  const obra = rel.pontual ? null : await DB.get('obras', rel.obraId);
  if (!rel.pontual && !obra) return go('home', null, true);
+ if (rel.arquivada) return vRelArquivada(rel, obra);
  const midia = (await DB.by('midia', 'relId', id)).sort((a, b) => a.ordem - b.ordem);
  const ultimo = obra ? await ultimoNum(obra.id) : rel.numero;
  cur = {rel, obra, midia, N:rel.numero, ctx:'rel', ultimo};
@@ -607,7 +611,9 @@ function renderFotos(){
      <div class="row">${aqui ? `<button class="btn big rec on" data-act="stopRec">${ic('stop')} Parar · <span id="rt">${fmtDur((Date.now() - Rec.t0) / 1000)}</span></button>`
        : `<button class="btn big rec" data-act="recFoto" data-id="${m.id}" ${Rec.on ? 'disabled' : ''}>${ic('mic')} ${auds.length ? 'Gravar mais' : 'Gravar áudio'}</button>`}
       ${SR ? `<button class="btn big ghost" data-act="ditar" data-id="${m.id}" style="flex:0 0 auto">${ic('type')} Ditar</button>` : ''}</div>
-     ${auds.map((a, k) => `<div class="aitem"><span class="muted" style="font-size:12px;min-width:34px">${fmtDur(a.dur)}</span><audio controls preload="metadata" src="${mURL(a)}"></audio>
+     ${auds.map(a => IA.emCurso.has(a.id) ? `<div class="aitem trans">${ic('type')} Transformando o áudio em texto…</div>`
+       : `<div class="aitem"><span class="muted" style="font-size:12px;min-width:34px">${fmtDur(a.dur)}</span><audio controls preload="metadata" src="${mURL(a)}"></audio>
+       <button class="iconbtn" data-act="trans" data-id="${a.id}" aria-label="Transformar em texto" title="Transformar em texto">${ic('type')}</button>
        <button class="iconbtn" data-act="delMid" data-id="${a.id}" aria-label="Excluir áudio">${ic('trash')}</button></div>`).join('')}
      <textarea data-mid="${m.id}" data-mf="legenda" rows="3" placeholder="O que você viu nesta foto (vai escrito no PDF)">${esc(m.legenda)}</textarea>
      ${fases.length ? `<select data-mid="${m.id}" data-mf="faseId"><option value="">Fase: geral</option>${fases.map(f => `<option value="${f.id}" ${m.faseId === f.id ? 'selected' : ''}>Fase: ${esc(f.nome)}</option>`).join('')}</select>` : ''}
@@ -652,7 +658,7 @@ async function startRec(fotoId=null){
      await DB.put('midia', m);
      if (cur.rel && cur.rel.id === relId) { cur.midia.push(m); await updCounts(); }
      else { const r = await DB.get('relatorios', relId); if (r) { r.nAudios = (r.nAudios || 0) + 1; await DB.put('relatorios', r); } }
-     toast('Áudio salvo');
+     if (CFG.transcrever) { toast('Áudio salvo. Transformando em texto…'); transcrever(m); } else toast('Áudio salvo');
    }
    if (cur.rel && cur.rel.id === relId) { renderFotos(); renderAudios(); }
  };
@@ -671,9 +677,10 @@ function renderAudios(){
  const as = cur.midia.filter(m => m.tipo === 'audio' && !ids.has(m.fotoId)).sort(porOrdem);
  box.innerHTML = as.map((m, i) => `<div class="aud"><div class="ah"><b>Áudio geral ${i + 1}</b>
    <small>${fmtDur(m.dur)} · ${new Date(m.criado).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})}</small>
+   <button class="iconbtn" data-act="trans" data-id="${m.id}" aria-label="Transformar em texto" title="Transformar em texto">${ic('type')}</button>
    <button class="iconbtn" data-act="delMid" data-id="${m.id}" aria-label="Excluir áudio">${ic('trash')}</button></div>
-   <audio controls preload="metadata" src="${mURL(m)}"></audio>
-   <textarea data-mid="${m.id}" data-mf="nota" rows="2" placeholder="Resumo do áudio (opcional) — vai escrito no PDF">${esc(m.nota)}</textarea></div>`).join('');
+   ${IA.emCurso.has(m.id) ? `<div class="aitem trans">${ic('type')} Transformando o áudio em texto…</div>` : `<audio controls preload="metadata" src="${mURL(m)}"></audio>`}
+   <textarea data-mid="${m.id}" data-mf="nota" rows="2" placeholder="Observação sobre este áudio (opcional) — vai no PDF">${esc(m.nota)}</textarea></div>`).join('');
 }
 /* Nome do arquivo de cada áudio, usado no envio e citado no PDF */
 function nomeAudio(a, midia){
@@ -686,13 +693,46 @@ function nomeAudio(a, midia){
 }
 
 /* ================== Tela: configurações ================== */
+async function tamanhos(){
+ const ms = await DB.all('midia'), ps = await DB.all('pdfs');
+ const soma = arr => arr.reduce((a, m) => a + (m.data ? m.data.byteLength : 0), 0);
+ let ia = 0, iaTem = false;
+ try { if (await caches.has('transformers-cache')) { const c = await caches.open('transformers-cache'); for (const k of await c.keys()) { iaTem = true; const r = await c.match(k); ia += +(r.headers.get('content-length') || 0); } } } catch (e) {}
+ return {fotos: soma(ms.filter(m => m.tipo === 'foto')), audios: soma(ms.filter(m => m.tipo === 'audio')), nFotos: ms.filter(m => m.tipo === 'foto').length,
+   nAudios: ms.filter(m => m.tipo === 'audio').length, pdfs: soma(ps), nPdfs: ps.length, ia, iaTem};
+}
 async function vCfg(){
  const logo = CFG.logo || LOGO_PADRAO;
- let est = ''; try { const e = await navigator.storage.estimate(); est = `Usando ${fmtMB(e.usage || 0)} de ${fmtMB(e.quota || 0)} disponíveis.`; } catch (e) {}
+ let est = ''; try { const e = await navigator.storage.estimate(); est = `O app está usando ${fmtMB(e.usage || 0)} do celular.`; } catch (e) {}
  let pers = false; try { pers = await navigator.storage.persisted(); } catch (e) {}
+ const t = await tamanhos();
+ const chk = (k, txt) => `<label class="check" style="border:0;padding:8px 0"><input type="checkbox" data-c="${k}" ${CFG[k] ? 'checked' : ''}><span>${txt}</span></label>`;
  app.innerHTML = `
  <header class="bar"><button class="icon" data-act="back">${ic('back')}</button><div class="ttl"><h1>Configurações</h1></div></header>
  <div class="wrap">
+  <h2>Áudio para texto</h2>
+  ${chk('transcrever', 'Transformar cada áudio em texto automaticamente')}
+  ${chk('apagarAudio', 'Apagar o áudio depois que virar texto (economiza memória)')}
+  <label>Transcritor<select data-c="modeloVoz"><option value="base" ${CFG.modeloVoz !== 'tiny' ? 'selected' : ''}>Mais preciso (download de ~80 MB)</option><option value="tiny" ${CFG.modeloVoz === 'tiny' ? 'selected' : ''}>Mais rápido (download de ~40 MB)</option></select></label>
+  <p class="muted">A transcrição é feita no próprio celular. Na primeira vez ele baixa o transcritor; depois funciona até sem internet. ${t.iaTem ? '<b>Transcritor já baixado neste celular.</b>' : 'Ainda não baixado: toque abaixo usando o Wi-Fi.'}</p>
+  <div class="row"><button class="btn ghost" data-act="iaBaixar">${ic('download')} ${t.iaTem ? 'Testar transcritor' : 'Baixar transcritor agora'}</button></div>
+
+  <h2>Memória do celular</h2>
+  <div class="kpis">
+   <div class="kpi"><b>${fmtMB(t.fotos)}</b><span>${t.nFotos} foto(s)</span></div>
+   <div class="kpi"><b>${fmtMB(t.audios)}</b><span>${t.nAudios} áudio(s)</span></div>
+   <div class="kpi"><b>${fmtMB(t.pdfs)}</b><span>${t.nPdfs} PDF(s) salvos</span></div></div>
+  <p class="muted">${est}${t.iaTem ? ` Transcritor de voz: ${t.ia ? fmtMB(t.ia) : 'baixado'}.` : ''}</p>
+  <button class="btn big full" data-act="limpar" style="margin-top:6px">${ic('trash')} Limpar memória: manter só os PDFs</button>
+  <p class="muted">Gera o PDF final de cada visita, guarda os PDFs e apaga as fotos e os áudios. Os textos, as fases e os checklists continuam.</p>
+  ${t.iaTem ? `<button class="btn ghost full" data-act="limparIA">Apagar o transcritor de voz (baixa de novo quando precisar)</button>` : ''}
+  ${pers ? '' : `<button class="btn ghost full" data-act="persist" style="margin-top:10px">Proteger dados contra limpeza automática</button>`}
+
+  <h2>Backup</h2>
+  <p class="muted">Tudo fica só neste celular. Faça backup de vez em quando: no envio, escolha <b>Drive</b> e salve na pasta <b>VISITA OBRA › BACKUPS</b>.</p>
+  <div class="row"><button class="btn dark" data-act="exportAll">${ic('download')} Fazer backup</button>
+   <label class="btn ghost" style="margin:0">Restaurar backup<input type="file" accept=".txt,.json,text/plain,application/json" hidden id="impIn"></label></div>
+
   <h2>Cabeçalho e rodapé do PDF</h2>
   <label>Empresa<input data-c="empresa" value="${esc(CFG.empresa)}"></label>
   <label>Responsável técnico (assina o relatório)<input data-c="responsavel" value="${esc(CFG.responsavel)}" placeholder="Nome completo"></label>
@@ -706,15 +746,6 @@ async function vCfg(){
    ${CFG.logo ? `<button class="btn ghost" data-act="logoPadrao">Usar logo TRUÍV</button>` : ''}</div>
   <div class="grid2"><label>Fotos no PDF<select data-c="layoutFotos"><option value="lado" ${(CFG.layoutFotos || 'lado') === 'lado' ? 'selected' : ''}>Foto com texto ao lado</option><option value="2" ${CFG.layoutFotos === '2' ? 'selected' : ''}>2 por linha</option><option value="1" ${CFG.layoutFotos === '1' ? 'selected' : ''}>1 por linha (grandes)</option></select></label>
    <label>Tamanho do PDF<select data-c="qualidade"><option value="normal" ${CFG.qualidade === 'normal' ? 'selected' : ''}>Alta qualidade</option><option value="leve" ${CFG.qualidade === 'leve' ? 'selected' : ''}>Leve (WhatsApp)</option></select></label></div>
-
-  <h2>Backup</h2>
-  <p class="muted">Tudo fica guardado só neste celular. Faça backup de vez em quando e guarde no Drive — se o celular for perdido ou o app for apagado, é o backup que salva os dados.</p>
-  <div class="row"><button class="btn dark" data-act="exportAll">${ic('download')} Exportar backup</button>
-   <label class="btn ghost" style="margin:0">Importar backup<input type="file" accept=".json,application/json" hidden id="impIn"></label></div>
-
-  <h2>Armazenamento</h2>
-  <p class="muted">${est} ${pers ? 'Proteção contra limpeza automática: <b>ativa</b>.' : 'Proteção contra limpeza automática: <b>inativa</b>.'}</p>
-  ${pers ? '' : `<button class="btn ghost" data-act="persist">Proteger dados contra limpeza</button>`}
   <p class="muted" style="margin-top:24px">TRUÍV Obras · versão ${APP_VERSION} · funciona sem internet</p>
  </div>`;
 }
@@ -729,25 +760,150 @@ async function exportBackup(obraId){
  if (obraId) { obras = obras.filter(o => o.id === obraId); rels = rels.filter(r => r.obraId === obraId); }
  const ids = new Set(rels.map(r => r.id));
  const midia = (await DB.all('midia')).filter(m => ids.has(m.relId));
+ const pdfs = (await DB.all('pdfs')).filter(p => ids.has(p.id));
  const cfg = obraId ? null : {...CFG, logo: CFG.logo ? {...CFG.logo, data: b64(CFG.logo.data)} : null};
- const parts = [`{"app":"truiv-obras","v":1,"criado":${Date.now()},"config":${JSON.stringify(cfg)},"obras":${JSON.stringify(obras)},"relatorios":${JSON.stringify(rels)},"midia":[`];
+ const parts = [`{"app":"truiv-obras","v":2,"criado":${Date.now()},"config":${JSON.stringify(cfg)},"obras":${JSON.stringify(obras)},"relatorios":${JSON.stringify(rels)},"midia":[`];
  midia.forEach((m, i) => parts.push((i ? ',' : '') + JSON.stringify({...m, data: b64(m.data)})));
+ parts.push('],"pdfs":[');
+ pdfs.forEach((p, i) => parts.push((i ? ',' : '') + JSON.stringify({...p, data: b64(p.data)})));
  parts.push(']}');
- const nome = `backup_truiv_obras_${obraId ? slug(obras[0]?.nome) + '_' : ''}${hoje()}.json`;
- const blob = new Blob(parts, {type:'application/json'});
- if (!(await shareFiles([new File([blob], nome, {type:'application/json'})], 'Backup TRUÍV Obras'))) baixar(blob, nome);
- toast(`Backup gerado (${fmtMB(blob.size)})`);
+ // .txt para o celular deixar enviar direto ao Drive / WhatsApp
+ const nome = `BACKUP_TRUIV_OBRAS_${obraId ? slug(obras[0]?.nome) + '_' : ''}${hoje()}.txt`;
+ const blob = new Blob(parts, {type:'text/plain'});
+ if (!(await shareFiles([new File([blob], nome, {type:'text/plain'})], 'Backup TRUÍV Obras'))) baixar(blob, nome);
+ toast(`Backup pronto (${fmtMB(blob.size)}). Salve em VISITA OBRA › BACKUPS no Drive.`, 5000);
 }
 async function importBackup(file){
  let j; try { j = JSON.parse(await file.text()); } catch (e) { toast('Arquivo de backup inválido'); return; }
  if (j.app !== 'truiv-obras') { toast('Este arquivo não é um backup do TRUÍV Obras'); return; }
- if (!confirm(`Importar ${j.obras.length} obra(s), ${j.relatorios.length} relatório(s) e ${j.midia.length} foto(s)/áudio(s)? Itens iguais aos já existentes serão substituídos pela versão do backup.`)) return;
- toast('Importando…', 8000);
+ const pdfs = j.pdfs || [];
+ if (!confirm(`Restaurar ${j.obras.length} obra(s), ${j.relatorios.length} visita(s), ${j.midia.length} foto(s)/áudio(s) e ${pdfs.length} PDF(s)? Itens iguais aos já existentes serão substituídos pela versão do backup.`)) return;
+ toast('Restaurando…', 8000);
  for (const o of j.obras) await DB.put('obras', o);
  for (const r of j.relatorios) await DB.put('relatorios', r);
  for (const m of j.midia) await DB.put('midia', {...m, data: unb64(m.data)});
+ for (const p of pdfs) await DB.put('pdfs', {...p, data: unb64(p.data)});
  if (j.config) { CFG = {...CFG_PADRAO, ...j.config, logo: j.config.logo ? {...j.config.logo, data: unb64(j.config.logo.data)} : null}; await saveCfg(); }
- toast('Backup importado'); go('home', null, true);
+ toast('Backup restaurado'); go('home', null, true);
+}
+
+/* ================== PDFs guardados e limpeza de memória ================== */
+const nomePDF = (obra, rel) => `Relatorio_${tipoRel(rel) === 'obra' ? 'Visita_Obra' : 'Visita_Tecnica'}_${p2(rel.numero)}_${slug(obra ? obra.nome : (rel.cliente || rel.titulo || 'visita'))}_${rel.data}.pdf`;
+async function salvarPDF(obra, rel, midia){
+ const blob = await gerarPDF(obra, rel, midia), nome = nomePDF(obra, rel);
+ await DB.put('pdfs', {id: rel.id, data: await blob.arrayBuffer(), nome, size: blob.size, criado: Date.now()});
+ rel.pdfEm = Date.now(); await DB.put('relatorios', rel);
+ return {blob, nome};
+}
+async function arquivarVisita(rel, obra){
+ const ms = await DB.by('midia', 'relId', rel.id);
+ await salvarPDF(obra, rel, ms);
+ for (const m of ms) await DB.del('midia', m.id);
+ rel.fotosNoPDF = ms.filter(m => m.tipo === 'foto').length;
+ rel.arquivada = true; rel.nFotos = 0; rel.nAudios = 0; rel.atualizado = Date.now();
+ await DB.put('relatorios', rel);
+}
+async function limparMemoria(){
+ flush();
+ const rels = (await DB.all('relatorios')).filter(r => !r.arquivada), alvo = [];
+ for (const r of rels) if ((await DB.by('midia', 'relId', r.id)).length) alvo.push(r);
+ if (!alvo.length) { toast('Não há fotos nem áudios guardados. A memória já está limpa.'); return; }
+ const pend = IA.emCurso.size ? `\n\nAtenção: ${IA.emCurso.size} áudio(s) ainda estão virando texto — espere terminar ou eles serão apagados sem texto.` : '';
+ if (!confirm(`Vou gerar o PDF final de ${alvo.length} visita(s), guardar os PDFs e APAGAR todas as fotos e áudios do app.\n\nOs PDFs, textos, fases e checklists continuam. Se quiser guardar as fotos originais, faça um backup antes.${pend}\n\nContinuar?`)) return;
+ let i = 0;
+ for (const r of alvo) { toast(`Gerando PDF ${++i} de ${alvo.length}…`, 60000); const o = r.pontual ? null : await DB.get('obras', r.obraId); await arquivarVisita(r, o); }
+ toast(`Pronto! ${alvo.length} visita(s) agora guardam só o PDF.`, 4000); render(state);
+}
+async function vRelArquivada(rel, obra){
+ const pdf = await DB.get('pdfs', rel.id);
+ cur = {rel, obra, midia: [], arquivada: true, pdf};
+ app.innerHTML = `
+ <header class="bar"><button class="icon" data-act="back">${ic('back')}</button>
+  <div class="ttl"><h1>${obra ? 'Visita de obra' : 'Visita pontual'} nº ${p2(rel.numero)}</h1><small>${esc(obra ? obra.nome : (rel.titulo || rel.cliente || fmtData(rel.data)))}</small></div>
+  <button class="icon" data-act="delRel" aria-label="Excluir visita">${ic('trash')}</button></header>
+ <div class="wrap">
+  <div class="tip"><b>Visita arquivada.</b> As fotos e os áudios foram apagados para liberar memória. O relatório em PDF continua guardado aqui.</div>
+  ${pdf ? `<div class="card"><strong>${ic('file')} ${esc(pdf.nome)}</strong><small>${fmtMB(pdf.size)} · ${rel.fotosNoPDF || 0} foto(s) no PDF · gerado em ${new Date(pdf.criado).toLocaleDateString('pt-BR')}</small></div>
+   <div class="row" style="flex-direction:column"><button class="btn big" data-act="pdfEnviar">${ic('share')} Enviar PDF</button>
+   <button class="btn big ghost" data-act="pdfAbrir">${ic('file')} Abrir / salvar no aparelho</button></div>`
+  : '<p class="muted">O PDF desta visita não foi encontrado.</p>'}
+ </div>`;
+}
+
+/* ================== Áudio para texto no próprio celular (Whisper) ==================
+  Roda num "worker" para não travar a tela. Na 1ª vez baixa o transcritor (fica guardado no celular). */
+const LIB_IA = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
+const MODELOS_VOZ = {base: 'Xenova/whisper-base', tiny: 'Xenova/whisper-tiny'};
+const IA = {w: null, cb: new Map(), seq: 0, emCurso: new Set(), cadeia: Promise.resolve()};
+function iaWorker(){
+ if (IA.w) return IA.w;
+ const src = `let pipe = null, modelo = null;
+self.onmessage = async e => {
+  const d = e.data;
+  try {
+    if (!pipe || modelo !== d.modelo) {
+      const T = await import('${LIB_IA}');
+      T.env.allowLocalModels = false;
+      pipe = await T.pipeline('automatic-speech-recognition', d.modelo, { progress_callback: p => self.postMessage({id: d.id, prog: p}) });
+      modelo = d.modelo;
+    }
+    if (!d.pcm) { self.postMessage({id: d.id, ok: true, texto: ''}); return; }
+    const out = await pipe(d.pcm, {language: 'portuguese', task: 'transcribe', chunk_length_s: 30, stride_length_s: 5});
+    self.postMessage({id: d.id, ok: true, texto: String(out.text || '').trim()});
+  } catch (err) { self.postMessage({id: d.id, ok: false, erro: String((err && err.message) || err)}); }
+};`;
+ IA.w = new Worker(URL.createObjectURL(new Blob([src], {type: 'text/javascript'})), {type: 'module'});
+ IA.w.onmessage = e => { const d = e.data, c = IA.cb.get(d.id); if (!c) return;
+   if (d.prog) { c.prog && c.prog(d.prog); return; }
+   IA.cb.delete(d.id); d.ok ? c.res(d.texto) : c.rej(new Error(d.erro)); };
+ IA.w.onerror = e => { for (const [, c] of IA.cb) c.rej(new Error(e.message || 'falha no transcritor')); IA.cb.clear(); IA.w = null; };
+ return IA.w;
+}
+function iaPedido(pcm, prog){
+ return new Promise((res, rej) => { const id = ++IA.seq; IA.cb.set(id, {res, rej, prog});
+   iaWorker().postMessage({id, modelo: MODELOS_VOZ[CFG.modeloVoz] || MODELOS_VOZ.base, pcm}, pcm ? [pcm.buffer] : []); });
+}
+function progBaixa(){
+ const arqs = {}; let ult = -1;
+ return p => { if (p.status !== 'progress' || !p.total) return; arqs[p.file] = [p.loaded || 0, p.total];
+   const v = Object.values(arqs), pct = Math.floor(v.reduce((a, x) => a + x[0], 0) / v.reduce((a, x) => a + x[1], 0) * 100);
+   if (pct !== ult) { ult = pct; toast(`Baixando o transcritor de voz (só na 1ª vez): ${pct}%`, 5000); } };
+}
+async function paraPCM(m){
+ const AC = window.AudioContext || window.webkitAudioContext;
+ const ac = new AC(); let dec;
+ try { dec = await ac.decodeAudioData(m.data.slice(0)); } finally { try { ac.close(); } catch (e) {} }
+ const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(dec.duration * 16000)), 16000);
+ const s = off.createBufferSource(); s.buffer = dec; s.connect(off.destination); s.start();
+ return (await off.startRendering()).getChannelData(0);
+}
+function atualizarMidiaUI(relId){ if (cur.rel && cur.rel.id === relId && !cur.arquivada) { renderFotos(); renderAudios(); } }
+function transcrever(m){
+ if (!m || IA.emCurso.has(m.id)) return;
+ IA.emCurso.add(m.id); atualizarMidiaUI(m.relId);
+ IA.cadeia = IA.cadeia.then(async () => {
+   try {
+     const texto = await iaPedido(await paraPCM(m), progBaixa());
+     if (!texto) { toast('Não consegui entender a fala deste áudio. Ele ficou guardado.', 4000); return; }
+     const naTela = cur.rel && cur.rel.id === m.relId;
+     let foto = m.fotoId ? ((naTela && cur.midia.find(x => x.id === m.fotoId)) || await DB.get('midia', m.fotoId)) : null;
+     if (foto) {
+       foto.legenda = (foto.legenda && foto.legenda.trim() ? foto.legenda.trim() + ' ' : '') + texto; await DB.put('midia', foto);
+     } else {
+       const r = naTela ? cur.rel : await DB.get('relatorios', m.relId);
+       if (r) { r.servicos = (r.servicos && r.servicos.trim() ? r.servicos.trim() + '\n' : '') + texto; await DB.put('relatorios', r);
+         const ta = naTela && app.querySelector('[data-f=servicos]'); if (ta) ta.value = r.servicos; }
+     }
+     if (CFG.apagarAudio) {
+       await DB.del('midia', m.id);
+       if (naTela) { cur.midia = cur.midia.filter(x => x.id !== m.id); await updCounts(); }
+       else { const r = await DB.get('relatorios', m.relId); if (r) { r.nAudios = Math.max(0, (r.nAudios || 1) - 1); await DB.put('relatorios', r); } }
+     }
+     toast(foto ? `Áudio virou texto na foto${CFG.apagarAudio ? ' e foi apagado' : ''}` : `Áudio virou texto em “Informações da visita”${CFG.apagarAudio ? ' e foi apagado' : ''}`, 3500);
+   } catch (e) {
+     toast('Não deu para transformar em texto agora. O áudio ficou guardado — toque em “Texto” depois, com internet na 1ª vez. (' + e.message + ')', 6000);
+   } finally { IA.emCurso.delete(m.id); atualizarMidiaUI(m.relId); }
+ });
 }
 
 /* ================== Compartilhar / baixar ================== */
@@ -1047,21 +1203,28 @@ async function gerarPDF(obra, rel, midia){
 
 async function acaoPDF(){
  flush(); toast('Gerando o PDF…', 8000);
- const blob = await gerarPDF(cur.obra, cur.rel, cur.midia);
- const nome = `Relatorio_${tipoRel(cur.rel) === 'obra' ? 'Visita_Obra' : 'Visita_Tecnica'}_${p2(cur.rel.numero)}_${slug(cur.obra ? cur.obra.nome : (cur.rel.cliente || cur.rel.titulo || 'visita'))}_${cur.rel.data}.pdf`;
+ const {blob, nome} = await salvarPDF(cur.obra, cur.rel, cur.midia);
  const file = new File([blob], nome, {type:'application/pdf'});
  const audios = cur.midia.filter(m => m.tipo === 'audio');
  $('#toast').classList.remove('show');
- const ov = sheet(`<h3>Relatório pronto</h3><p class="muted">${esc(nome)} · ${fmtMB(blob.size)}</p>
+ const ov = sheet(`<h3>Relatório pronto</h3><p class="muted">${esc(nome)} · ${fmtMB(blob.size)} · guardado no app</p>
   <div class="row" style="flex-direction:column">
    <button class="btn big" data-s="pdf">${ic('share')} Enviar PDF (WhatsApp, e-mail…)</button>
    ${audios.length ? `<button class="btn big dark" data-s="tudo">${ic('share')} Enviar PDF + ${audios.length} áudio(s)</button>` : ''}
    <button class="btn big ghost" data-s="ver">${ic('file')} Abrir / salvar no aparelho</button>
+   ${cur.midia.length ? `<button class="btn ghost" data-s="arq">${ic('trash')} Liberar memória: guardar só o PDF desta visita</button>` : ''}
    <button class="btn ghost" data-close>Fechar</button></div>`);
  ov.querySelector('[data-s=pdf]').onclick = async () => { if (!(await shareFiles([file], nome))) { toast('Compartilhamento indisponível aqui; salvando o arquivo'); baixar(blob, nome); } };
  const t = ov.querySelector('[data-s=tudo]');
  if (t) t.onclick = async () => { const fs = [file, ...audios.map(audioFile)]; if (!(await shareFiles(fs, nome))) { toast('Não foi possível enviar os áudios juntos; salvando os arquivos'); fs.forEach(f => baixar(f, f.name)); } };
  ov.querySelector('[data-s=ver]').onclick = () => baixar(blob, nome);
+ const arq = ov.querySelector('[data-s=arq]');
+ if (arq) arq.onclick = async () => {
+   const pend = cur.midia.some(m => IA.emCurso.has(m.id)) ? ' Ainda há áudio virando texto — espere terminar.' : '';
+   if (!confirm(`Apagar as fotos e os áudios desta visita e guardar só o PDF?${pend} Isso não pode ser desfeito.`)) return;
+   ov.remove(); toast('Guardando o PDF e liberando memória…', 8000);
+   await arquivarVisita(cur.rel, cur.obra); toast('Pronto: esta visita agora guarda só o PDF'); render(state);
+ };
 }
 
 /* ================== Eventos ================== */
@@ -1115,11 +1278,21 @@ app.addEventListener('click', async e => {
    await updCounts(); renderFotos(); renderAudios(); break; }
   case 'movMid': { const fs = cur.midia.filter(m => m.tipo === 'foto').sort((a, b) => a.ordem - b.ordem); const i = fs.findIndex(m => m.id === id);
    if (i > 0) { const t = fs[i].ordem; fs[i].ordem = fs[i - 1].ordem; fs[i - 1].ordem = t; await DB.put('midia', fs[i]); await DB.put('midia', fs[i - 1]); renderFotos(); } break; }
-  case 'delRel': if (confirm(`Excluir a visita nº ${p2(cur.rel.numero)} com suas fotos e áudios? Isso não pode ser desfeito.`)) {
-   for (const m of cur.midia) await DB.del('midia', m.id); await DB.del('relatorios', cur.rel.id); cur = {}; toast('Visita excluída'); history.back(); } break;
+  case 'delRel': if (confirm(`Excluir a visita nº ${p2(cur.rel.numero)} com fotos, áudios e PDF? Isso não pode ser desfeito.`)) {
+   for (const m of cur.midia) await DB.del('midia', m.id); await DB.del('pdfs', cur.rel.id); await DB.del('relatorios', cur.rel.id); cur = {}; toast('Visita excluída'); history.back(); } break;
   case 'pdf': acaoPDF(); break;
   case 'exportAll': exportBackup(); break;
   case 'persist': { const ok = await pedirPersistencia(); toast(ok ? 'Dados protegidos' : 'O navegador não liberou agora. Instale o app na tela inicial e tente de novo.'); render(state); break; }
+  case 'trans': transcrever(cur.midia.find(x => x.id === id)); break;
+  case 'iaBaixar': toast('Preparando o transcritor…', 6000);
+   try { await iaPedido(null, progBaixa()); toast('Transcritor pronto! Agora funciona até sem internet.', 4000); }
+   catch (er) { toast('Não foi possível baixar o transcritor: ' + er.message, 6000); }
+   if (state.view === 'cfg') render(state); break;
+  case 'limpar': await limparMemoria(); break;
+  case 'limparIA': if (confirm('Apagar o transcritor de voz deste celular? Ele será baixado de novo na próxima vez que precisar (com internet).')) {
+   try { IA.w && IA.w.terminate(); } catch (er) {} IA.w = null; await caches.delete('transformers-cache'); await caches.delete('truiv-libs'); toast('Transcritor apagado'); render(state); } break;
+  case 'pdfEnviar': { const p = cur.pdf, f = new File([p.data], p.nome, {type:'application/pdf'}); if (!(await shareFiles([f], p.nome))) baixar(f, p.nome); break; }
+  case 'pdfAbrir': baixar(new Blob([cur.pdf.data], {type:'application/pdf'}), cur.pdf.nome); break;
   case 'logoPadrao': CFG.logo = null; await saveCfg(); render(state); break;
  }
 });
@@ -1143,7 +1316,7 @@ app.addEventListener('input', e => {
  if (t.dataset.f && cur.rel && !t.dataset.act) { cur.rel[t.dataset.f] = t.value; saveRel();
    if (cur.rel.pontual && ['cliente', 'titulo'].includes(t.dataset.f)) { const sm = $('.bar .ttl small'); if (sm) sm.textContent = cur.rel.titulo || cur.rel.cliente || fmtData(cur.rel.data); } }
  if (t.dataset.mf) { const m = cur.midia.find(x => x.id === t.dataset.mid); if (m) { m[t.dataset.mf] = t.value; later('m' + m.id, () => DB.put('midia', m), 600); } }
- if (t.dataset.c) { CFG[t.dataset.c] = t.value; later('cfg', saveCfg); }
+ if (t.dataset.c) { CFG[t.dataset.c] = t.type === 'checkbox' ? t.checked : t.value; later('cfg', saveCfg); }
 });
 app.addEventListener('change', async e => {
  const t = e.target;
